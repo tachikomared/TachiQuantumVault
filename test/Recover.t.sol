@@ -22,8 +22,12 @@ contract RecoverTest is Base {
 
         vm.expectRevert(TachiQuantumCell.InvalidSignature.selector);
         c.recover(b.pk.statefulPublicKey, b.sk.pkSeed, b.sk.hypertreeRoot, d + 1, env);
-        vm.expectRevert(); // malformed envelope: verifier revert bubbles up
+        // 1-byte envelope: the verifier does not return MAGIC, the Cell reverts InvalidSignature (observed)
+        vm.expectRevert(TachiQuantumCell.InvalidSignature.selector);
         c.recover(b.pk.statefulPublicKey, b.sk.pkSeed, b.sk.hypertreeRoot, d, hex"00");
+        // empty envelope: the verifier itself reverts with no data, which bubbles up unchanged (observed)
+        vm.expectRevert(bytes(""));
+        c.recover(b.pk.statefulPublicKey, b.sk.pkSeed, b.sk.hypertreeRoot, d, "");
         vm.expectRevert(TachiQuantumCell.SeedAlreadySeen.selector); // reuse current stateless tree
         c.recover(b.pk.statefulPublicKey, a.sk.pkSeed, a.sk.hypertreeRoot, d, env);
         vm.expectRevert(TachiQuantumCell.SeedAlreadySeen.selector); // reuse current stateful tree

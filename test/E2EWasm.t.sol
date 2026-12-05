@@ -90,7 +90,7 @@ contract E2EWasmForkTest is Test {
         assertTrue(cell.withdraw(address(0), rcpt, amt, MPG, d, pk, sig), "paid");
         assertEq(rcpt.balance - before, amt, "recipient received");
         // replay of the same wasm signature fails
-        vm.expectRevert();
+        vm.expectRevert(TachiQuantumCell.LeafUsed.selector);
         cell.withdraw(address(0), rcpt, amt, MPG, d, pk, sig);
     }
 

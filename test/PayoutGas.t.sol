@@ -110,8 +110,13 @@ contract PayoutGasTest is Base {
             Attempt memory a = _attempt(data, gMin + extra[i], probe);
             assertTrue(a.ok);
             assertTrue(a.paid, "payout succeeds at every accepted gas limit");
-            assertGe(a.seen, minPayoutGas, "payout received >= minPayoutGas");
-            if (i == 0) console2.log("min gas limit / gas seen by payout / slack:", gMin, a.seen, a.seen - minPayoutGas);
+            // only a probe contract can report the gas it received; an EOA payout is checked via `paid`
+            if (probe != address(0)) {
+                assertGe(a.seen, minPayoutGas, "payout received >= minPayoutGas");
+                if (i == 0) console2.log("min gas limit / gas seen by payout / slack:", gMin, a.seen, a.seen - minPayoutGas);
+            } else if (i == 0) {
+                console2.log("min gas limit (EOA payout):", gMin);
+            }
         }
     }
 
@@ -141,7 +146,7 @@ contract PayoutGasTest is Base {
 
     /// Minimum-floor boundary, plain EOA recipient.
     function test_Q1_floorBoundaryEoa() public {
-        _checkBoundary(_w(address(0), alice, 1, 200_000), address(0), 0);
+        _checkBoundary(_w(address(0), alice, 1, 200_000), address(0), 200_000);
     }
 
     /// Documents the residual risk: if the SIGNER under-specifies minPayoutGas, a submitter can

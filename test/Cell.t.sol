@@ -210,6 +210,13 @@ contract CellTest is Base {
         assertFalse(c.isLeafUsed(2, 1), "fresh bitmap");
         assertTrue(c.seedSeen(n.sk.statefulPkSeed));
 
+        // The rotate signature replayed toward a FRESH tree (so the seed registry passes): rejected by the
+        // digest binding (old commitment, epoch and nonce), before any leaf of the new epoch is used.
+        TQVTestLib.Key memory fresh = TQVTestLib.graft(TQVTestLib.liteKey("tqv-cell-fresh", 8), m);
+        vm.expectRevert(TachiQuantumCell.InvalidSignature.selector);
+        c.rotateKey(fresh.pk.statefulPublicKey, d, m.pk, rs);
+        assertEq(c.nonce(), 1, "replay consumed nothing");
+
         // signature made before the rotation fails
         vm.expectRevert(TachiQuantumCell.InvalidSignature.selector);
         c.withdraw(address(0), alice, 1 ether, 200_000, d, m.pk, preSig);
@@ -220,9 +227,12 @@ contract CellTest is Base {
         // new key works, starting at leaf 1
         ShrincsTypes.Signature memory s = signW(c, n, 1, address(0), alice, 1 ether, d);
         assertTrue(c.withdraw(address(0), alice, 1 ether, 200_000, d, n.pk, s));
-        // old rotate signature cannot be replayed
-        vm.expectRevert();
+        // exact replay: n's seed is installed, so the registry fires first
+        vm.expectRevert(TachiQuantumCell.SeedAlreadySeen.selector);
         c.rotateKey(n.pk.statefulPublicKey, d, m.pk, rs);
+        // toward a fresh tree after leaf 1 of epoch 2 was used: rejected by the leaf bitmap
+        vm.expectRevert(TachiQuantumCell.LeafUsed.selector);
+        c.rotateKey(fresh.pk.statefulPublicKey, d, m.pk, rs);
     }
 
     function test_U9b_rotateRejectsBadNewKey() public {
