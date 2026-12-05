@@ -1,0 +1,1 @@
+{"name":"tqv-tools","version":"0.1.0","private":true,"type":"module","license":"AGPL-3.0-or-later","dependencies":{"@noble/hashes":"1.8.0","@quip.network/hashsigs-wasm":"0.2.1","viem":"2.21.0"}}

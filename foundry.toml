@@ -1,0 +1,41 @@
+# TachiQuantumVault: Foundry configuration.
+# solc pinned to 0.8.35 (the verifier's version). EVM version "cancun": Base mainnet
+# has supported Cancun since the Ecotone upgrade (2024); we use nothing newer.
+[profile.default]
+src = "src"
+test = "test"
+script = "script"
+out = "out"
+libs = ["lib"]
+solc = "0.8.35"
+evm_version = "cancun"
+via_ir = true
+optimizer = true
+optimizer_runs = 10000
+bytecode_hash = "none"
+cbor_metadata = false
+ffi = false
+gas_limit = "18446744073709551615"
+memory_limit = 2147483648
+fs_permissions = [{ access = "read", path = "./test/fixtures" }]
+ignored_warnings_from = ["lib"]
+ignored_error_codes = ["license", "code-size", "init-code-size", "transient-storage", 2018]
+remappings = [
+    "@openzeppelin/contracts/=lib/openzeppelin-contracts/contracts/",
+    "forge-std/=lib/forge-std/src/",
+    "hashsigs/=lib/hashsigs-solidity/contracts/",
+    "hashsigs-test/=lib/hashsigs-solidity/test/",
+    "shrincs-profile/=lib/hashsigs-solidity/contracts/profiles/256s/",
+    "shrincs-hash/=lib/hashsigs-solidity/contracts/hash/keccak/",
+]
+
+[fuzz]
+runs = 64
+
+[invariant]
+runs = 16
+depth = 12
+fail_on_revert = false
+
+[rpc_endpoints]
+base = "${BASE_RPC_URL}"
