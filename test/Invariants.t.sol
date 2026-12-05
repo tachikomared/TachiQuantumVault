@@ -31,8 +31,8 @@ contract CellHandler is Test {
         cell = TachiQuantumCell(payable(f.createCell(k0.pk.statefulPublicKey, k0.sk.pkSeed, k0.sk.hypertreeRoot)));
         vm.deal(address(cell), 100 ether);
         ghostCommitment = k0.commitment;
-        installedTrees.push(TQVTestLib.statefulTreeId(k0));
-        installedTrees.push(TQVTestLib.statelessTreeId(k0));
+        installedTrees.push(k0.sk.statefulPkSeed);
+        installedTrees.push(k0.sk.pkSeed);
     }
 
     function installedCount() external view returns (uint256) {
@@ -84,7 +84,7 @@ contract CellHandler is Test {
             ghostNonce++;
             ghostCommitment = n.commitment;
             cur++;
-            installedTrees.push(TQVTestLib.statefulTreeId(n));
+            installedTrees.push(n.sk.statefulPkSeed);
         } catch {
             if (!used) _flag("valid rotate rejected");
         }
@@ -171,7 +171,7 @@ contract CellInvariantTest is Base {
     function invariant_U19_registryAppendOnly() public view {
         TachiQuantumCell c = h.cell();
         for (uint256 i; i < h.installedCount(); i++) {
-            assertTrue(c.treeSeen(h.installedTrees(i)));
+            assertTrue(c.seedSeen(h.installedTrees(i)));
         }
     }
 

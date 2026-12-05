@@ -19,6 +19,10 @@ contract TachiQuantumCell is ReentrancyGuard {
 
     /// @notice Runtime codehash of the pinned SHRINCS256sKeccak V4 verifier.
     bytes32 public constant VERIFIER_CODEHASH = 0xe9319929e0ec163221e849962606feead3e41865677b63a96662b2ecdad78426;
+    /// @notice Stateless SPHINCSPlusC256sKeccak sibling the verifier delegates verifyStateless to.
+    address public constant SIBLING = 0xe52707C5D76E2F7c3314cF3dcc340eB9BbAE3864;
+    /// @notice Runtime codehash of the pinned sibling.
+    bytes32 public constant SIBLING_CODEHASH = 0xe8d1cd0765874bac8238d6c8790c9916d0b2a332e5abe7fd50d8ecec48a71954;
     /// @notice Expected verifier PROFILE_TAG().
     bytes32 public constant PROFILE_TAG = keccak256("shrincs-256s-keccak");
     /// @notice Largest allowed maxSignatures for any installed stateful key.
@@ -72,8 +76,11 @@ contract TachiQuantumCell is ReentrancyGuard {
     uint64 public recoveryCount;
     /// @dev epoch => word (leaf >> 8) => bit (leaf & 0xff)
     mapping(uint64 => mapping(uint256 => uint256)) private _usedLeaf;
-    /// @notice Every stateful or stateless tree id this Cell has ever held, in any role. Append-only.
-    mapping(bytes32 => bool) public treeSeen;
+    /// @notice Every public seed this Cell has ever installed: the statefulPkSeed of every stateful
+    /// key and the pkSeed of every stateless half, in one set (either role). Append-only.
+    /// @dev Keyed on the seed alone, not on seed||root: the same seed with a different
+    /// maxSignatures yields the same leaf secrets but a different root (SPEC v0.2, A1).
+    mapping(bytes32 => bool) public seedSeen;
 
     // ---------------------------------------------------------------------
     // Events and errors
@@ -96,20 +103,23 @@ contract TachiQuantumCell is ReentrancyGuard {
     error BadPayoutGas();
     error BadKeyLength();
     error BadBudget();
-    error TreeAlreadySeen();
+    error SeedAlreadySeen();
     error BadVerifier();
+    error BadSibling();
 
     // ---------------------------------------------------------------------
     // Constructor
     // ---------------------------------------------------------------------
 
     /// @notice Deploys the Cell implementation. Reverts unless `verifier` is the pinned
-    /// SHRINCS256sKeccak V4 (code present, codehash and PROFILE_TAG match).
+    /// SHRINCS256sKeccak V4 (code present, codehash and PROFILE_TAG match) and the pinned
+    /// stateless sibling is present at SIBLING with SIBLING_CODEHASH.
     /// @dev Locks the implementation so it can never be initialized or used.
     /// @param verifier Address of the SHRINCS verifier.
     constructor(address verifier) {
         if (verifier.code.length == 0 || verifier.codehash != VERIFIER_CODEHASH) revert BadVerifier();
         if (IShrincsVerifierV4(verifier).PROFILE_TAG() != PROFILE_TAG) revert BadVerifier();
+        if (SIBLING.code.length == 0 || SIBLING.codehash != SIBLING_CODEHASH) revert BadSibling();
         VERIFIER = verifier;
         FACTORY = msg.sender;
         _initState = _LOCKED;
@@ -127,13 +137,12 @@ contract TachiQuantumCell is ReentrancyGuard {
         if (msg.sender != FACTORY) revert NotFactory();
         if (_initState != _UNINITIALIZED) revert AlreadyInitialized();
         uint32 budget = _checkStatefulKey(statefulPublicKey);
-        bytes32 statefulId = _statefulTreeId(statefulPublicKey);
-        bytes32 statelessId = _statelessTreeId(pkSeed, hypertreeRoot);
-        if (statefulId == statelessId) revert TreeAlreadySeen();
+        bytes32 statefulSeed = _statefulSeedOf(statefulPublicKey);
+        if (statefulSeed == pkSeed) revert SeedAlreadySeen();
 
         _initState = _ACTIVE;
-        treeSeen[statefulId] = true;
-        treeSeen[statelessId] = true;
+        seedSeen[statefulSeed] = true;
+        seedSeen[pkSeed] = true;
         commitment = _commitmentOf(statefulPublicKey, pkSeed, hypertreeRoot);
         statelessPkSeed = pkSeed;
         statelessRoot = hypertreeRoot;
@@ -197,7 +206,8 @@ contract TachiQuantumCell is ReentrancyGuard {
 
     /// @notice Rotates to a new stateful key; the stateless half is carried forward.
     /// Authorized by a stateful signature of the CURRENT key over the rotate digest.
-    /// @param newStatefulPublicKey 68-byte stateful key, budget 1..MAX_BUDGET, never seen before.
+    /// @param newStatefulPublicKey 68-byte stateful key, budget 1..MAX_BUDGET, whose statefulPkSeed
+    /// this Cell has never installed in either role.
     /// @param deadline Unix timestamp; must be non-zero and not in the past.
     /// @param pk Public key bundle of the current commitment.
     /// @param sig Stateful signature by the current key.
@@ -210,8 +220,8 @@ contract TachiQuantumCell is ReentrancyGuard {
         _requireInitialized();
         _checkDeadline(deadline);
         uint32 newBudget = _checkStatefulKey(newStatefulPublicKey);
-        bytes32 newStatefulId = _statefulTreeId(newStatefulPublicKey);
-        if (treeSeen[newStatefulId]) revert TreeAlreadySeen();
+        bytes32 newStatefulSeed = _statefulSeedOf(newStatefulPublicKey);
+        if (seedSeen[newStatefulSeed]) revert SeedAlreadySeen();
 
         uint64 ep = epoch;
         uint32 leaf = _checkLeaf(ep, sig.authPath.length);
@@ -221,7 +231,7 @@ contract TachiQuantumCell is ReentrancyGuard {
 
         // Effects
         _markLeaf(ep, leaf);
-        treeSeen[newStatefulId] = true;
+        seedSeen[newStatefulSeed] = true;
         commitment = nextCommitment;
         maxSignatures = newBudget;
         epoch = ep + 1;
@@ -232,8 +242,10 @@ contract TachiQuantumCell is ReentrancyGuard {
     /// @notice Installs a completely fresh bundle (stateful and stateless halves).
     /// Authorized by a STATELESS signature of the current bundle over the recover digest.
     /// @dev Each stateless tree authorizes at most one recovery, because recovery replaces it.
-    /// @param newStatefulPublicKey 68-byte stateful key, budget 1..MAX_BUDGET, never seen before.
-    /// @param newPkSeed New stateless public seed.
+    /// @param newStatefulPublicKey 68-byte stateful key, budget 1..MAX_BUDGET; its statefulPkSeed
+    /// must never have been installed in this Cell, in either role.
+    /// @param newPkSeed New stateless public seed; never installed before, in either role, and
+    /// different from the new statefulPkSeed.
     /// @param newHypertreeRoot New stateless hypertree root.
     /// @param deadline Unix timestamp; must be non-zero and not in the past.
     /// @param statelessEnvelope abi.encode(PublicKey, SPHINCSPlusC.Signature), passed to the verifier as is.
@@ -247,10 +259,9 @@ contract TachiQuantumCell is ReentrancyGuard {
         _requireInitialized();
         _checkDeadline(deadline);
         uint32 newBudget = _checkStatefulKey(newStatefulPublicKey);
-        bytes32 newStatefulId = _statefulTreeId(newStatefulPublicKey);
-        bytes32 newStatelessId = _statelessTreeId(newPkSeed, newHypertreeRoot);
-        if (treeSeen[newStatefulId] || treeSeen[newStatelessId] || newStatefulId == newStatelessId) {
-            revert TreeAlreadySeen();
+        bytes32 newStatefulSeed = _statefulSeedOf(newStatefulPublicKey);
+        if (seedSeen[newStatefulSeed] || seedSeen[newPkSeed] || newStatefulSeed == newPkSeed) {
+            revert SeedAlreadySeen();
         }
 
         bytes32 oldCommitment = commitment;
@@ -262,8 +273,8 @@ contract TachiQuantumCell is ReentrancyGuard {
         ) revert InvalidSignature();
 
         // Effects
-        treeSeen[newStatefulId] = true;
-        treeSeen[newStatelessId] = true;
+        seedSeen[newStatefulSeed] = true;
+        seedSeen[newPkSeed] = true;
         commitment = nextCommitment;
         statelessPkSeed = newPkSeed;
         statelessRoot = newHypertreeRoot;
@@ -361,12 +372,9 @@ contract TachiQuantumCell is ReentrancyGuard {
         if (budget == 0 || budget > MAX_BUDGET) revert BadBudget();
     }
 
-    function _statefulTreeId(bytes calldata statefulPublicKey) private pure returns (bytes32) {
-        return keccak256(statefulPublicKey[0:64]);
-    }
-
-    function _statelessTreeId(bytes32 pkSeed, bytes32 hypertreeRoot) private pure returns (bytes32) {
-        return keccak256(abi.encodePacked(pkSeed, hypertreeRoot));
+    /// @dev statefulPkSeed = first 32 bytes of the 68-byte stateful key (length checked by caller).
+    function _statefulSeedOf(bytes calldata statefulPublicKey) private pure returns (bytes32) {
+        return bytes32(statefulPublicKey[0:32]);
     }
 
     function _commitmentOf(bytes calldata statefulPublicKey, bytes32 pkSeed, bytes32 hypertreeRoot)

@@ -24,11 +24,11 @@ contract RecoverTest is Base {
         c.recover(b.pk.statefulPublicKey, b.sk.pkSeed, b.sk.hypertreeRoot, d + 1, env);
         vm.expectRevert(); // malformed envelope: verifier revert bubbles up
         c.recover(b.pk.statefulPublicKey, b.sk.pkSeed, b.sk.hypertreeRoot, d, hex"00");
-        vm.expectRevert(TachiQuantumCell.TreeAlreadySeen.selector); // reuse current stateless tree
+        vm.expectRevert(TachiQuantumCell.SeedAlreadySeen.selector); // reuse current stateless tree
         c.recover(b.pk.statefulPublicKey, a.sk.pkSeed, a.sk.hypertreeRoot, d, env);
-        vm.expectRevert(TachiQuantumCell.TreeAlreadySeen.selector); // reuse current stateful tree
+        vm.expectRevert(TachiQuantumCell.SeedAlreadySeen.selector); // reuse current stateful tree
         c.recover(a.pk.statefulPublicKey, b.sk.pkSeed, b.sk.hypertreeRoot, d, env);
-        vm.expectRevert(TachiQuantumCell.TreeAlreadySeen.selector); // new stateful id == new stateless id
+        vm.expectRevert(TachiQuantumCell.SeedAlreadySeen.selector); // new stateful id == new stateless id
         c.recover(abi.encodePacked(b.sk.pkSeed, b.sk.hypertreeRoot, uint32(4)), b.sk.pkSeed, b.sk.hypertreeRoot, d, env);
         vm.expectRevert(TachiQuantumCell.BadBudget.selector);
         c.recover(abi.encodePacked(b.sk.statefulPkSeed, b.sk.statefulRoot, uint32(257)), b.sk.pkSeed, b.sk.hypertreeRoot, d, env);
@@ -45,12 +45,12 @@ contract RecoverTest is Base {
         assertEq(rc, 1);
         assertEq(c.statelessPkSeed(), b.sk.pkSeed);
         assertEq(c.statelessRoot(), b.sk.hypertreeRoot);
-        assertTrue(c.treeSeen(TQVTestLib.statefulTreeId(b)));
-        assertTrue(c.treeSeen(TQVTestLib.statelessTreeId(b)));
-        assertTrue(c.treeSeen(TQVTestLib.statelessTreeId(a)), "registry is append-only");
+        assertTrue(c.seedSeen(b.sk.statefulPkSeed));
+        assertTrue(c.seedSeen(b.sk.pkSeed));
+        assertTrue(c.seedSeen(a.sk.pkSeed), "registry is append-only");
 
         // replaying the same recovery fails
-        vm.expectRevert(TachiQuantumCell.TreeAlreadySeen.selector);
+        vm.expectRevert(TachiQuantumCell.SeedAlreadySeen.selector);
         c.recover(b.pk.statefulPublicKey, b.sk.pkSeed, b.sk.hypertreeRoot, d, env);
         // the same envelope toward another fresh bundle fails (commitment/nonce changed)
         TQVTestLib.Key memory b2 = TQVTestLib.liteKey("tqv-recover-b2", 4);

@@ -182,7 +182,7 @@ contract CellTest is Base {
         vm.expectRevert(TachiQuantumCell.BadKeyLength.selector);
         factory.createCell(abi.encodePacked(a, b, uint32(1), uint8(0)), a, b);
         // stateful tree id == stateless tree id is refused
-        vm.expectRevert(TachiQuantumCell.TreeAlreadySeen.selector);
+        vm.expectRevert(TachiQuantumCell.SeedAlreadySeen.selector);
         factory.createCell(abi.encodePacked(a, b, uint32(4)), a, b);
         // budget exactly MAX_BUDGET is accepted
         address cell = factory.createCell(abi.encodePacked(a, b, uint32(256)), b, a);
@@ -208,7 +208,7 @@ contract CellTest is Base {
         assertEq(c.statelessPkSeed(), m.sk.pkSeed, "stateless half carried forward");
         assertTrue(c.isLeafUsed(1, 1));
         assertFalse(c.isLeafUsed(2, 1), "fresh bitmap");
-        assertTrue(c.treeSeen(TQVTestLib.statefulTreeId(n)));
+        assertTrue(c.seedSeen(n.sk.statefulPkSeed));
 
         // signature made before the rotation fails
         vm.expectRevert(TachiQuantumCell.InvalidSignature.selector);
@@ -255,24 +255,24 @@ contract CellTest is Base {
         TQVTestLib.Key memory m = key();
         ShrincsTypes.Signature memory z;
         uint64 d = dl();
-        vm.expectRevert(TachiQuantumCell.TreeAlreadySeen.selector);
+        vm.expectRevert(TachiQuantumCell.SeedAlreadySeen.selector);
         c.rotateKey(m.pk.statefulPublicKey, d, m.pk, z);
         // same seed || root, different maxSignatures
-        vm.expectRevert(TachiQuantumCell.TreeAlreadySeen.selector);
+        vm.expectRevert(TachiQuantumCell.SeedAlreadySeen.selector);
         c.rotateKey(abi.encodePacked(m.sk.statefulPkSeed, m.sk.statefulRoot, uint32(5)), d, m.pk, z);
 
         TQVTestLib.Key memory n = TQVTestLib.graft(TQVTestLib.liteKey("tqv-cell-next", 8), m);
         c.rotateKey(n.pk.statefulPublicKey, d, m.pk, signR(c, m, 1, n, d));
         // after rotating away, the first tree still cannot come back, in any budget
-        vm.expectRevert(TachiQuantumCell.TreeAlreadySeen.selector);
+        vm.expectRevert(TachiQuantumCell.SeedAlreadySeen.selector);
         c.rotateKey(m.pk.statefulPublicKey, d, n.pk, z);
-        vm.expectRevert(TachiQuantumCell.TreeAlreadySeen.selector);
+        vm.expectRevert(TachiQuantumCell.SeedAlreadySeen.selector);
         c.rotateKey(abi.encodePacked(m.sk.statefulPkSeed, m.sk.statefulRoot, uint32(256)), d, n.pk, z);
         // nor the current one
-        vm.expectRevert(TachiQuantumCell.TreeAlreadySeen.selector);
+        vm.expectRevert(TachiQuantumCell.SeedAlreadySeen.selector);
         c.rotateKey(n.pk.statefulPublicKey, d, n.pk, z);
         // the stateless tree's (seed, root) pair cannot be installed as a stateful tree either
-        vm.expectRevert(TachiQuantumCell.TreeAlreadySeen.selector);
+        vm.expectRevert(TachiQuantumCell.SeedAlreadySeen.selector);
         c.rotateKey(abi.encodePacked(m.sk.pkSeed, m.sk.hypertreeRoot, uint32(4)), d, n.pk, z);
     }
 
@@ -420,8 +420,8 @@ contract CellTest is Base {
         assertEq(n, 0);
         assertEq(maxS, 4);
         assertEq(rc, 0);
-        assertTrue(xc.treeSeen(TQVTestLib.statefulTreeId(x)));
-        assertTrue(xc.treeSeen(TQVTestLib.statelessTreeId(x)));
+        assertTrue(xc.seedSeen(x.sk.statefulPkSeed));
+        assertTrue(xc.seedSeen(x.sk.pkSeed));
 
         uint64 d = dl();
         assertTrue(xc.withdraw(address(0), alice, 1 ether, 200_000, d, x.pk, signW(xc, x, 1, address(0), alice, 1 ether, d)));
