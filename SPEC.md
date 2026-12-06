@@ -9,7 +9,11 @@ Status: v0.1 written 2026-12-04; v0.2 2026-12-06 (round 3), implemented on branc
 - A2: the Cell constructor also checks the stateless sibling's address and codehash (`BadSibling`).
 - Q9: floor 200,000, cap 5,000,000, overhead 100,000 kept.
 
-Implementation deviations that the owner has not approved (factory `CellAlreadyExists`, `BadKeyLength` in the digest views, events carrying the consumed nonce, short returndata = failure, 3-state lock) are NOT part of this spec; they are listed in REPORT.md for review.
+- Q2 (approved 2026-12-05): `recover` rejects a new bundle whose stateful seed equals its new stateless `pkSeed` (`SeedAlreadySeen`, mirrors `initialize`); `rotateDigest` / `recoverDigest` revert `BadKeyLength` for a stateful key that is not 68 bytes.
+- Q3 (approved 2026-12-05): `Withdrawn` / `WithdrawFailed` carry the nonce that was consumed (the signed value, before the increment).
+- Q4 (approved 2026-12-05): the factory reverts `CellAlreadyExists` when the Cell for a commitment is already deployed.
+- Approved 2026-12-06 after review: ERC-20 non-empty returndata shorter than 32 bytes counts as a failed payout (section 4.1).
+- Approved 2026-12-06 after review: the initialization guard is a 3-state flag: uninitialized, active, locked (section 3.1).
 Licence of this repo: AGPL-3.0-or-later.
 
 **Honest scope.** The vault makes *moving the assets* require a post-quantum (hash-based) signature. It protects against a compromised wallet key (classical or quantum). It does **not** make Base, its sequencer, its bridge, or the tokens themselves post-quantum. Everything here is experimental and unaudited, and must be labelled that way in the README, the UI and every announcement. Never write "quantum-proof", "unhackable" or "audited".
@@ -88,7 +92,7 @@ Constructor must revert unless:
 - `IShrincsVerifierV4(VERIFIER).PROFILE_TAG() == keccak256("shrincs-256s-keccak")`,
 - (v0.2) `SIBLING.code.length > 0` and `SIBLING.codehash == 0xe8d1cd07…1954`, with `SIBLING = 0xe52707C5D76E2F7c3314cF3dcc340eB9BbAE3864` (constants in our code); otherwise revert `BadSibling`.
 
-The constructor also locks the implementation itself so it can never be initialized.
+The constructor also locks the implementation itself so it can never be initialized. (v0.2) The guard is one 3-state flag: `UNINITIALIZED` (a fresh clone), `ACTIVE` (after `initialize`), `LOCKED` (the implementation, set in its constructor). `initialize` requires `UNINITIALIZED`; every action requires `ACTIVE`, so the implementation can neither be initialized nor used.
 
 Constants:
 
@@ -146,6 +150,7 @@ receive() external payable;
 // views
 function domainSeparator() external view returns (bytes32);
 function withdrawDigest(address token, address to, uint256 amount, uint32 minPayoutGas, uint64 deadline) external view returns (bytes32);
+// (v0.2) rotateDigest and recoverDigest revert BadKeyLength if the new stateful key is not 68 bytes.
 function rotateDigest(bytes calldata newStatefulPublicKey, uint64 deadline) external view returns (bytes32);
 function recoverDigest(bytes calldata newStatefulPublicKey, bytes32 newPkSeed, bytes32 newHypertreeRoot, uint64 deadline) external view returns (bytes32);
 function isLeafUsed(uint64 epoch_, uint32 leaf) external view returns (bool);
@@ -198,7 +203,7 @@ digest = keccak256(abi.encode(TYPEHASH, domain, commitment, epoch, nonce, ...fie
 Payout rules:
 
 - ETH: `to.call{value: amount}("")`.
-- ERC-20: low-level `call` of `transfer(to, amount)`. Success means: the call succeeded, **and** `token.code.length > 0`, **and** returndata is empty or decodes to `true`.
+- ERC-20: low-level `call` of `transfer(to, amount)`. Success means: the call succeeded, **and** `token.code.length > 0`, **and** returndata is empty, or is at least 32 bytes and its first word equals 1 (`true`). (v0.2) Non-empty returndata shorter than 32 bytes, `false`, or any other first word counts as failure.
 - Never copy unbounded returndata (read at most 32 bytes).
 
 Why step 7 does not revert: a signature that reaches the chain is public. If the transaction reverted after verification, the leaf would stay unused on-chain while its signature is public, and a client that later signs a *different* message at that leaf weakens the one-time signature (Oak audit finding #23 against Quip's own SDK). With this rule, a valid signature that lands always burns its leaf.
@@ -241,9 +246,9 @@ Each stateless tree authorizes at most one recovery, because recovery always rep
 
 ### 4.5 Events and errors
 
-Events: `CellCreated(address cell, bytes32 commitment)` (factory), `Withdrawn(address token, address to, uint256 amount, uint32 leaf, uint64 nonce)`, `WithdrawFailed(address token, address to, uint256 amount, uint32 leaf, uint64 nonce)`, `KeyRotated`, `Recovered`.
+Events: `CellCreated(address cell, bytes32 commitment)` (factory), `Withdrawn(address token, address to, uint256 amount, uint32 leaf, uint64 nonce)`, `WithdrawFailed(address token, address to, uint256 amount, uint32 leaf, uint64 nonce)`, `KeyRotated`, `Recovered`. (v0.2) In `Withdrawn` / `WithdrawFailed`, `nonce` is the nonce consumed by that withdrawal (the signed value, before the increment).
 
-Custom errors: `NotInitialized`, `AlreadyInitialized`, `NotFactory`, `BadRecipient`, `Expired`, `BadLeaf`, `LeafUsed`, `InvalidSignature`, `InsufficientGas`, `BadPayoutGas`, `BadKeyLength`, `BadBudget`, `SeedAlreadySeen`, `BadVerifier`, `BadSibling`.
+Custom errors: `NotInitialized`, `AlreadyInitialized`, `NotFactory`, `BadRecipient`, `Expired`, `BadLeaf`, `LeafUsed`, `InvalidSignature`, `InsufficientGas`, `BadPayoutGas`, `BadKeyLength`, `BadBudget`, `SeedAlreadySeen`, `BadVerifier`, `BadSibling`. Factory: `CellAlreadyExists` (v0.2).
 
 ## 5. Invariants (each needs at least one test)
 

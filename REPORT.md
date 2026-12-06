@@ -78,7 +78,7 @@ detectors, 9 results (exit 255 means results were found). Detector types:
 
 Aderyn not run (owner Q8: optional).
 
-## Spec changes and deviations (NOT approved; for review with the code)
+## Spec changes and deviations (owner decisions; all items 0-7 are in SPEC v0.2)
 
 0. SPEC CHANGE Q1: signed minPayoutGas in the withdraw digest and ABI, BadPayoutGas, InsufficientGas
    check before effects; floor and cap kept as they are (owner Q9).
@@ -86,12 +86,12 @@ Aderyn not run (owner Q8: optional).
    installed in the Cell, in either role; recover also reverts it when the new stateful seed equals
    the new pkSeed.
 2. Round 3 A2: sibling address and codehash checked in the Cell constructor (BadSibling).
-3. rotateDigest / recoverDigest revert BadKeyLength for a stateful key that is not 68 bytes.
-4. Factory error CellAlreadyExists.
-5. Withdrawn / WithdrawFailed emit the nonce consumed (pre-increment).
-6. _payToken: non-empty returndata shorter than 32 bytes counts as failure.
-7. Implementation lock is a 3-state flag (new / active / locked).
-8. Tests etch production verifier bytecode read from Base (codehash asserted).
+3. rotateDigest / recoverDigest revert BadKeyLength for a stateful key that is not 68 bytes. Approved (Q2, 2026-12-05).
+4. Factory error CellAlreadyExists. Approved (Q4, 2026-12-05).
+5. Withdrawn / WithdrawFailed emit the nonce consumed (pre-increment). Approved (Q3, 2026-12-05).
+6. _payToken: non-empty returndata shorter than 32 bytes counts as failure. Approved after review (2026-12-06).
+7. Implementation lock is a 3-state flag (new / active / locked). Approved after review (2026-12-06).
+8. Test method, not contract behaviour: tests etch production verifier bytecode read from Base (codehash asserted).
 9. Tooling: derivation v2 (own scheme, owner Q10) and secrets only via stdin or file.
 
 ## Round 3 status
