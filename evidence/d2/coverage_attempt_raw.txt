@@ -1,0 +1,61 @@
+# D2 coverage attempt on round3 b020d9100fe0deeb46ef26287e75dc9d7bbbbe89 (fresh clone, submodules at gitlinks: forge-std 620536fa, hashsigs-solidity 0b8a74bc, openzeppelin c64a1edb)
+# date: 2026-12-06T15:17:29Z
+# forge Version: 1.7.1-dev
+# Commit SHA: 4072e48705af9d93e3c0f6e29e93b5e9a40caed8
+
+## run 1: default coverage (forge disables viaIR + optimizer)
+$ forge clean && forge coverage --no-match-contract "Invariant|Fork|E2E" --report summary
+Warning: optimizer settings and `viaIR` have been disabled for accurate coverage reports.
+If you encounter "stack too deep" errors, consider using `--ir-minimum` which enables `viaIR` with minimum optimization resolving most of the errors.
+See more: https://book.getfoundry.sh/guides/best-practices/stack-too-deep
+Compiling 56 files with Solc 0.8.35
+Solc 0.8.35 finished in 898.42ms
+Error: Compiler run failed:
+Error: Compiler error (/solidity/libsolidity/codegen/LValue.cpp:50): Stack too deep. Try compiling with `--via-ir` (cli) or the equivalent `viaIR: true` (standard JSON) while enabling the optimizer. Otherwise, try removing local variables.
+    |
+806 |                     treeIndex, leafIndex, nodeHeight, parentLowIndex
+    |                     ^^^^^^^^^
+exit 1
+
+## run 2: --ir-minimum
+$ forge clean && forge coverage --ir-minimum --no-match-contract "Invariant|Fork|E2E" --report summary
+Warning: `--ir-minimum` enables `viaIR` with minimum optimization, which can result in inaccurate source mappings.
+Only use this flag as a workaround if you are experiencing "stack too deep" errors.
+Note that `viaIR` is production ready since Solidity 0.8.13 and above.
+See more: https://book.getfoundry.sh/guides/best-practices/stack-too-deep
+Compiling 56 files with Solc 0.8.35
+Solc 0.8.35 finished in 9.57s
+Error: Compiler run failed:
+Error: Variable expr_59343_address is 1 too deep in the stack [ zero_array_uint256_memory_ptr_mpos _19 expr_59343_address expr_5 expr_59390_mpos expr_59332_mpos expr_1 expr_4 expr_10 zero_array_uint256_mpos zero_array_struct_Signature_mpos expr_59452_mpos zero_array_struct_Signature_memory_ptr_memory_ptr_mpos expr_7 RET zero_array_uint256_memory_ptr_mpos var_i_2 _27 _29 ]
+No memoryguard was present. Consider using memory-safe assembly only and annotating it via 'assembly ("memory-safe") { ... }'.
+exit 1
+
+## run 3: --ir-minimum with every test file and script/ skipped (src + libs only)
+$ forge clean && forge coverage --ir-minimum --skip script --skip test/Binding.t.sol --skip test/Cell.t.sol --skip test/E2EWasm.t.sol --skip test/Fork.t.sol --skip test/Gas.t.sol --skip test/Invariants.t.sol --skip test/PayoutGas.t.sol --skip test/Recover.t.sol --skip test/SeedRegistry.t.sol --skip test/Verifier.t.sol --skip test/WorstCasePayout.t.sol --report summary
+Warning: `--ir-minimum` enables `viaIR` with minimum optimization, which can result in inaccurate source mappings.
+Only use this flag as a workaround if you are experiencing "stack too deep" errors.
+Note that `viaIR` is production ready since Solidity 0.8.13 and above.
+See more: https://book.getfoundry.sh/guides/best-practices/stack-too-deep
+Compiling 43 files with Solc 0.8.35
+Solc 0.8.35 finished in 3.15s
+Compiler run successful!
+Analysing contracts...
+Running tests...
+No tests found in project! Forge looks for functions that start with `test`
+
+╭----------------------------------+---------------+---------------+---------------+--------------╮
+| File                             | % Lines       | % Statements  | % Branches    | % Funcs      |
++=================================================================================================+
+| src/TachiQuantumCell.sol         | 0.00% (0/136) | 0.00% (0/181) | 0.00% (0/26)  | 0.00% (0/25) |
+|----------------------------------+---------------+---------------+---------------+--------------|
+| src/TachiQuantumVaultFactory.sol | 0.00% (0/12)  | 0.00% (0/12)  | 0.00% (0/1)   | 0.00% (0/4)  |
+|----------------------------------+---------------+---------------+---------------+--------------|
+| test/mocks/Mocks.sol             | 0.00% (0/47)  | 0.00% (0/40)  | 0.00% (0/2)   | 0.00% (0/14) |
+|----------------------------------+---------------+---------------+---------------+--------------|
+| test/utils/Base.sol              | 0.00% (0/16)  | 0.00% (0/13)  | 100.00% (0/0) | 0.00% (0/6)  |
+|----------------------------------+---------------+---------------+---------------+--------------|
+| test/utils/TQVTestLib.sol        | 0.00% (0/48)  | 0.00% (0/55)  | 0.00% (0/8)   | 0.00% (0/9)  |
+|----------------------------------+---------------+---------------+---------------+--------------|
+| Total                            | 0.00% (0/259) | 0.00% (0/301) | 0.00% (0/37)  | 0.00% (0/58) |
+╰----------------------------------+---------------+---------------+---------------+--------------╯
+exit 0
