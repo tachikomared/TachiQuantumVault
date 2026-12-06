@@ -68,10 +68,12 @@ real one.
 slither-analyzer 0.11.3, filter lib/ test/ script/, exclude dependencies: 8 contracts, 100
 detectors, 9 results (exit 255 means results were found). Detector types:
 
+All 9 results were accepted as harmless by the owner's review (2026-12-06).
+
 | Detector | Response |
 |---|---|
 | missing-zero-address-validation (factory constructor verifier) | address(0) has no code, so the Cell constructor reverts BadVerifier. No change |
-| reentrancy-vulnerabilities-3 (CellCreated emitted after initialize) | Call goes to the clone just created; factory holds no state to corrupt. Left for review |
+| reentrancy-vulnerabilities-3 (CellCreated emitted after initialize) | Call goes to the clone just created; factory holds no state to corrupt. Accepted as harmless by the owner's review (2026-12-06) |
 | block-timestamp (_checkDeadline) | Intended |
 | assembly-usage (_payEth, _payToken) | Intended: bounded returndata copy; covered by U12 and WorstCasePayout |
 | naming-convention | Style; tag names mirror the verifier ABI |
@@ -97,5 +99,5 @@ Aderyn not run (owner Q8: optional).
 ## Round 3 status
 
 - Docs: README.md and THREAT_MODEL.md updated (D5); SPEC.md v0.2 in the repo (A0).
-- Slither: all 9 findings accepted as harmless by review.
+- Slither: all 9 findings accepted as harmless by the owner's review (2026-12-06), see Static analysis above.
 - Final run: all 12 suites, 51 tests, 51 passed, in 5 parts on 2e3cd0b, node_modules via npm ci from the lockfile (evidence/final/README.md). Contracts have not changed since 42d5972.

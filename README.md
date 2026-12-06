@@ -28,6 +28,8 @@ Local tests etch the production runtime bytecode of the verifier and its statele
 
 Signer tool for manual fork/testnet testing: `cd tools && npm ci --ignore-scripts && node sign.mjs` (see the file header). It reads seeds and mnemonics only from stdin or `--secrets-file`, never from the command line. Leaf discipline is the caller's job.
 
+**Warning:** `node sign.mjs derive` prints the derived seed in plain text on stdout. Run it only on a trusted machine, do not run it in CI or anywhere stdout is logged, and redirect the output to a file only you can read.
+
 Deployment script `script/Deploy.s.sol` has only been dry-run against a Base fork, with no broadcast and no signer (`evidence/d3/deploy_dryrun_raw.txt`). Mainnet deployment needs explicit owner approval after independent review.
 
 ## Known limits

@@ -19,7 +19,8 @@ contract GasBurner {
 /// the Cell accepts, the call either completes (leaf and nonce consumed, Withdrawn or WithdrawFailed
 /// emitted) or reverts as a whole with nothing consumed. Cases: a recipient that burns all forwarded
 /// gas, and ETH to a brand-new account; each at the first leaf of a bitmap word (leaf 1 of word 0 on a
-/// fresh Cell, and leaf 256 = bit 0 of word 1).
+/// fresh Cell, and leaf 256 = bit 0 of word 1). Every attempt starts with the Cell (account and storage) and the
+/// recipient cooled with vm.cool, so the minimum is measured from cold state.
 contract WorstCasePayoutTest is Base {
     struct R {
         bool ok;
@@ -40,8 +41,15 @@ contract WorstCasePayoutTest is Base {
         return abi.encodeCall(TachiQuantumCell.withdraw, (address(0), to, 1 ether, 200_000, d, k.pk, s));
     }
 
+    // recipient of the call under test; cooled with the Cell before every attempt
+    address internal curTo;
+
     function _try(TachiQuantumCell c, bytes memory data, uint256 g, uint32 leaf) internal returns (R memory r) {
         uint256 snap = vm.snapshotState();
+        // cold start: the Cell account and all its storage slots, and the recipient, are cold for this
+        // call, so the minimum accepted gas limit is measured from cold access (EIP-2929)
+        vm.cool(address(c));
+        vm.cool(curTo);
         vm.recordLogs();
         (bool ok, bytes memory ret) = address(c).call{gas: g}(data);
         Vm.Log[] memory logs = vm.getRecordedLogs();
@@ -123,11 +131,13 @@ contract WorstCasePayoutTest is Base {
         }
         uint64 d = dl();
         GasBurner burner = new GasBurner();
+        curTo = address(burner);
         _sweep(c, _w(c, k, leaf, address(burner), d), leaf, false, string.concat("burner, leaf ", vm.toString(leaf)));
         address fresh = address(uint160(uint256(keccak256(abi.encodePacked("tqv-b4-new-account-", tag)))));
         assertEq(fresh.balance, 0, "new account");
         assertEq(fresh.code.length, 0, "new account");
         // TEST ONLY: the same leaf signs a second message here; each attempt starts from the same snapshot.
+        curTo = fresh;
         _sweep(c, _w(c, k, leaf, fresh, d), leaf, true, string.concat("new account, leaf ", vm.toString(leaf)));
     }
 

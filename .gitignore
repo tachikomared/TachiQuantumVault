@@ -7,3 +7,4 @@ broadcast/
 .env
 .env.*
 e2e-result.json
+.invariant-stats/

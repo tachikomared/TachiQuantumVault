@@ -196,6 +196,9 @@ contract CellTest is Base {
         uint64 d = dl();
         ShrincsTypes.Signature memory preSig = signW(c, m, 2, address(0), alice, 1 ether, d);
         ShrincsTypes.Signature memory rs = signR(c, m, 1, n, d);
+        // captured before the rotation, for the replay checks below
+        TQVTestLib.Key memory fresh = TQVTestLib.graft(TQVTestLib.liteKey("tqv-cell-fresh", 8), m);
+        bytes32 staleDg = c.rotateDigest(fresh.pk.statefulPublicKey, d);
         vm.expectEmit(true, true, false, true, address(c));
         emit TachiQuantumCell.KeyRotated(m.commitment, n.commitment, 2);
         c.rotateKey(n.pk.statefulPublicKey, d, m.pk, rs);
@@ -210,12 +213,19 @@ contract CellTest is Base {
         assertFalse(c.isLeafUsed(2, 1), "fresh bitmap");
         assertTrue(c.seedSeen(n.sk.statefulPkSeed));
 
-        // The rotate signature replayed toward a FRESH tree (so the seed registry passes): rejected by the
-        // digest binding (old commitment, epoch and nonce), before any leaf of the new epoch is used.
-        TQVTestLib.Key memory fresh = TQVTestLib.graft(TQVTestLib.liteKey("tqv-cell-fresh", 8), m);
+        // Replays toward a FRESH tree (so the seed registry passes), always with the CURRENT pk (n), so the
+        // verifier checks against the current commitment and leaf 1 of epoch 2 is unused.
+        // (a) The old rotate signature rs: rejected by the verifier (InvalidSignature), nothing consumed.
         vm.expectRevert(TachiQuantumCell.InvalidSignature.selector);
-        c.rotateKey(fresh.pk.statefulPublicKey, d, m.pk, rs);
+        c.rotateKey(fresh.pk.statefulPublicKey, d, n.pk, rs);
+        // (b) Isolates the digest binding: the CURRENT key signs, at an unused leaf, the digest the Cell
+        // computed before the rotation (epoch 1, nonce 0, commitment m). Key, leaf and seed are all valid;
+        // only the bound commitment / epoch / nonce differ from the live digest, and it is rejected.
+        ShrincsTypes.Signature memory staleSig = TQVTestLib.sign(n, 1, staleDg);
+        vm.expectRevert(TachiQuantumCell.InvalidSignature.selector);
+        c.rotateKey(fresh.pk.statefulPublicKey, d, n.pk, staleSig);
         assertEq(c.nonce(), 1, "replay consumed nothing");
+        assertFalse(c.isLeafUsed(2, 1), "replay used no leaf");
 
         // signature made before the rotation fails
         vm.expectRevert(TachiQuantumCell.InvalidSignature.selector);

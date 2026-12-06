@@ -17,7 +17,7 @@ cbor_metadata = false
 ffi = false
 gas_limit = "18446744073709551615"
 memory_limit = 2147483648
-fs_permissions = [{ access = "read", path = "./test/fixtures" }, { access = "read-write", path = "./evidence/b5" }]
+fs_permissions = [{ access = "read", path = "./test/fixtures" }, { access = "read-write", path = "./.invariant-stats" }]
 ignored_warnings_from = ["lib"]
 ignored_error_codes = ["license", "code-size", "init-code-size", "transient-storage", 2018]
 remappings = [

@@ -253,20 +253,21 @@ contract CellHandler is Test {
                 _flag(string.concat("junk withdraw: unexpected revert ", vm.toString(e)));
             }
         }
-        // fresh, distinct seeds so the call reaches the verifier; empty envelope
+        // Seeds derived under junk-only tags, so they can never equal an installed seed (the fuzzer's
+        // dictionary reads storage) and the call always gets past the seed registry to the verifier.
+        // The envelope is well formed (a real SPHINCS+C envelope from setUp) but signs a different
+        // digest, so the only acceptable outcome is InvalidSignature. The empty-envelope case is a
+        // separate unit test (Recover.t.sol, test_U11_recover).
         try cell.recover(
-            abi.encodePacked(r, keccak256(abi.encode(r)), uint32(4)),
-            keccak256(abi.encode(r, ctr)),
+            abi.encodePacked(keccak256(abi.encode("tqv-junk-stateful", r)), keccak256(abi.encode(r)), uint32(4)),
+            keccak256(abi.encode("tqv-junk-stateless", r, ctr)),
             bytes32(uint256(ctr)),
             uint64(block.timestamp + 1),
-            ""
+            staleEnv
         ) {
             _flag("junk recover accepted");
         } catch (bytes memory e) {
-            // observed in RecoverTest: the verifier reverts with no data on an empty envelope
-            if (e.length != 0 && !_is(e, TachiQuantumCell.SeedAlreadySeen.selector)) {
-                _flag(string.concat("junk recover: unexpected revert ", vm.toString(e)));
-            }
+            _expect(e, TachiQuantumCell.InvalidSignature.selector, "junk recover");
         }
     }
 }
@@ -276,8 +277,10 @@ contract CellHandler is Test {
 /// forge runs setUp once per invariant function.
 contract CellInvariantTest is Base {
     CellHandler internal h;
-    string internal constant STATS_DIR = "evidence/b5";
-    string internal constant STATS = "evidence/b5/invariant_runs.txt";
+    // Per-run counters go to a git-ignored directory, and only when TQV_INV_STATS=true.
+    string internal constant STATS_DIR = ".invariant-stats";
+    string internal constant STATS = ".invariant-stats/invariant_runs.txt";
+    bool internal stats;
 
     function setUp() public override {
         super.setUp();
@@ -291,7 +294,11 @@ contract CellInvariantTest is Base {
         sel[3] = CellHandler.rotateBack.selector;
         sel[4] = CellHandler.junk.selector;
         targetSelector(FuzzSelector({addr: address(h), selectors: sel}));
-        vm.createDir(STATS_DIR, true);
+        stats = vm.envOr("TQV_INV_STATS", false);
+        if (stats) {
+            vm.createDir(STATS_DIR, true);
+            vm.writeFile(STATS, ""); // truncate: one file per campaign
+        }
     }
 
     function invariant_U19() public view {
@@ -322,6 +329,7 @@ contract CellInvariantTest is Base {
 
     /// One line per run, so the reached states are counted from real data.
     function afterInvariant() public {
+        if (!stats) return;
         vm.writeLine(
             STATS,
             string.concat(
