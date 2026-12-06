@@ -1,0 +1,35 @@
+# B5 invariant campaign (round 3)
+# test files = round3-wip 16069527ea3d04fb4c9518a3e7ff389e7149a37d (test/Invariants.t.sol, foundry.toml) on round3 093dda4d020e4cf6852c5c1fabb263e0638d725f
+# submodules: forge-std 620536fa, hashsigs-solidity 0b8a74bc, openzeppelin c64a1edb
+forge Version: 1.7.1-dev
+Commit SHA: 4072e48705af9d93e3c0f6e29e93b5e9a40caed8
+$ forge test --match-contract CellInvariantTest -vv   (runs = 256, depth = 50)
+Ran 1 test for test/Invariants.t.sol:CellInvariantTest
+[PASS] invariant_U19() (runs: 256, calls: 12800, reverts: 0)
+
+╭-------------+------------+-------+---------+----------╮
+| Contract    | Selector   | Calls | Reverts | Discards |
++=======================================================+
+| CellHandler | junk       | 2600  | 0       | 0        |
+|-------------+------------+-------+---------+----------|
+| CellHandler | recover    | 2575  | 0       | 0        |
+|-------------+------------+-------+---------+----------|
+| CellHandler | rotate     | 2536  | 0       | 0        |
+|-------------+------------+-------+---------+----------|
+| CellHandler | rotateBack | 2546  | 0       | 0        |
+|-------------+------------+-------+---------+----------|
+| CellHandler | withdraw   | 2543  | 0       | 0        |
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 437.13s (376.64s CPU time)
+
+Ran 1 test suite in 437.13s (437.13s CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)
+exit 0 secs 438
+
+# per-run counters from afterInvariant (evidence/b5/invariant_runs.txt), summed:
+withdrawAfterRecover total=1000 runsWithAny=201
+rotateAfterRecover total=547 runsWithAny=194
+rotateOk total=768 runsWithAny=252
+withdrawOk total=1395 runsWithAny=257
+recoverOk total=201 runsWithAny=201
+staleRecoverRejected total=496 runsWithAny=56
+lines=257

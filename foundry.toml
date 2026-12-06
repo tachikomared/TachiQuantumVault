@@ -17,7 +17,7 @@ cbor_metadata = false
 ffi = false
 gas_limit = "18446744073709551615"
 memory_limit = 2147483648
-fs_permissions = [{ access = "read", path = "./test/fixtures" }]
+fs_permissions = [{ access = "read", path = "./test/fixtures" }, { access = "read-write", path = "./evidence/b5" }]
 ignored_warnings_from = ["lib"]
 ignored_error_codes = ["license", "code-size", "init-code-size", "transient-storage", 2018]
 remappings = [
@@ -30,11 +30,11 @@ remappings = [
 ]
 
 [fuzz]
-runs = 64
+runs = 1000
 
 [invariant]
-runs = 16
-depth = 12
+runs = 256
+depth = 50
 fail_on_revert = false
 
 [rpc_endpoints]

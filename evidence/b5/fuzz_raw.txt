@@ -1,0 +1,16 @@
+# B5 fuzz runs = 1000 (round 3)
+# same tree as invariant_raw.txt
+forge Version: 1.7.1-dev
+$ forge test --match-test testFuzz -vv
+Ran 2 tests for test/Binding.t.sol:BindingTest
+[PASS] testFuzz_B2_noUnsignedCallChangesState(address,uint8,bytes32,uint32,uint256) (runs: 1000, μ: 540200, ~: 540319)
+[PASS] testFuzz_B2_sameSignedActionSameResultFromAnySender(address,address) (runs: 1000, μ: 1329577, ~: 1330095)
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 7.71s (7.65s CPU time)
+
+Ran 2 tests for test/Cell.t.sol:CellTest
+[PASS] testFuzz_U18_amountsAndRecipients(uint256,address) (runs: 1000, μ: 24896527, ~: 17945369)
+[PASS] testFuzz_U18_leafOrder(uint256) (runs: 1000, μ: 180424064, ~: 158331221)
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 312.69s (400.50s CPU time)
+
+Ran 2 test suites in 312.71s (320.40s CPU time): 4 tests passed, 0 failed, 0 skipped (4 total tests)
+exit 0 secs 313
