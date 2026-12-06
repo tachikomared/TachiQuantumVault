@@ -1,0 +1,42 @@
+# Round 3 D3: Slither raw output
+# branch round3 head 8f057ba69ffe85569f9ad6f94d2dfc1fc1e8e439
+# submodule lib/forge-std foundry-rs/forge-std @ 620536fa5277db4e3fd46772d5cbc1ea0696fb43
+# submodule lib/hashsigs-solidity QuipNetwork/hashsigs-solidity @ 0b8a74bc63e727bc2fdbb492c94879a6b3b5f8b8
+# submodule lib/openzeppelin-contracts OpenZeppelin/openzeppelin-contracts @ c64a1edb67b6e3f4a15cca8909c9482ad33a02b0
+# date: 2026-12-06T15:34:42Z
+# slither 0.11.3
+# forge Version: 1.7.1-dev
+$ python3 -m slither . --filter-paths 'lib/|test/|script/' --exclude-dependencies
+'forge clean' running (wd: /tmp/r3)
+'forge config --json' running
+'forge build --build-info --skip ./test/** ./script/** --force' running (wd: /tmp/r3)
+INFO:Detectors:
+TachiQuantumVaultFactory.constructor(address).verifier (src/TachiQuantumVaultFactory.sol#22) lacks a zero-check on :
+		- implementation = address(new TachiQuantumCell(verifier)) (src/TachiQuantumVaultFactory.sol#23)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#missing-zero-address-validation
+INFO:Detectors:
+Reentrancy in TachiQuantumVaultFactory.createCell(bytes,bytes32,bytes32) (src/TachiQuantumVaultFactory.sol#46-55):
+	External calls:
+	- TachiQuantumCell(address(cell)).initialize(statefulPublicKey,pkSeed,hypertreeRoot) (src/TachiQuantumVaultFactory.sol#53)
+	Event emitted after the call(s):
+	- CellCreated(cell,commitment) (src/TachiQuantumVaultFactory.sol#54)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#reentrancy-vulnerabilities-3
+INFO:Detectors:
+TachiQuantumCell._checkDeadline(uint64) (src/TachiQuantumCell.sol#351-355) uses timestamp for comparisons
+	Dangerous comparisons:
+	- deadline == 0 || block.timestamp > deadline (src/TachiQuantumCell.sol#354)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#block-timestamp
+INFO:Detectors:
+TachiQuantumCell._payEth(address,uint256) (src/TachiQuantumCell.sol#426-430) uses assembly
+	- INLINE ASM (src/TachiQuantumCell.sol#427-429)
+TachiQuantumCell._payToken(address,address,uint256) (src/TachiQuantumCell.sol#434-449) uses assembly
+	- INLINE ASM (src/TachiQuantumCell.sol#440-445)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#assembly-usage
+INFO:Detectors:
+Variable TachiQuantumCell.VERIFIER (src/TachiQuantumCell.sol#61) is not in mixedCase
+Variable TachiQuantumCell.FACTORY (src/TachiQuantumCell.sol#63) is not in mixedCase
+Function IShrincsVerifierV4.VERSION_TAG() (src/interfaces/IShrincsVerifierV4.sol#34) is not in mixedCase
+Function IShrincsVerifierV4.PROFILE_TAG() (src/interfaces/IShrincsVerifierV4.sol#37) is not in mixedCase
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#conformance-to-solidity-naming-conventions
+INFO:Slither:. analyzed (8 contracts with 100 detectors), 9 result(s) found
+exit 255
