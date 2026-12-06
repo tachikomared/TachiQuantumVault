@@ -1,0 +1,205 @@
+# round3-wip clean full run, commit ac52feb3464eca2fd95ad55837680d3c6d5de71b, 2026-12-06T04:28:59Z
+branch round3-wip head ac52feb3464eca2fd95ad55837680d3c6d5de71b
+submodule lib/forge-std foundry-rs/forge-std @ 620536fa5277db4e3fd46772d5cbc1ea0696fb43
+submodule lib/hashsigs-solidity QuipNetwork/hashsigs-solidity @ 0b8a74bc63e727bc2fdbb492c94879a6b3b5f8b8
+submodule lib/openzeppelin-contracts OpenZeppelin/openzeppelin-contracts @ c64a1edb67b6e3f4a15cca8909c9482ad33a02b0
+forge Version: 1.7.1
+$ forge clean
+$ TQV_E2E=true FOUNDRY_FFI=true BASE_RPC_URL=https://base-rpc.publicnode.com forge test -vv --ffi
+Compiling 54 files with Solc 0.8.35
+Solc 0.8.35 finished in 29.84s
+Compiler run successful!
+
+Ran 4 tests for test/Binding.t.sol:BindingTest
+[PASS] testFuzz_B2_noUnsignedCallChangesState(address,uint8,bytes32,uint32,uint256) (runs: 64, μ: 539454, ~: 541071)
+[PASS] testFuzz_B2_sameSignedActionSameResultFromAnySender(address,address) (runs: 64, μ: 1329665, ~: 1330095)
+[PASS] test_B2_digestsMatchLiteralTypehashStrings() (gas: 483715)
+[PASS] test_B2_signatureForNonceNFailsAfterAnotherActionInSameEpoch() (gas: 43161882)
+Suite result: ok. 4 passed; 0 failed; 0 skipped; finished in 629.29ms (595.96ms CPU time)
+
+Ran 24 tests for test/Cell.t.sol:CellTest
+[PASS] testFuzz_U18_amountsAndRecipients(uint256,address) (runs: 64, μ: 26098110, ~: 16170026)
+[PASS] testFuzz_U18_leafOrder(uint256) (runs: 64, μ: 184315959, ~: 150379461)
+[PASS] test_INV8_noDelegatecallOrSelfdestructOpcodes() (gas: 2361757)
+[PASS] test_U10_rotateBackToSeenTreeReverts() (gas: 33709715)
+[PASS] test_U12_tokenEdgeCases() (gas: 382522534)
+[PASS] test_U13_reentrancyFromEthRecipientBlocked() (gas: 52904598)
+[PASS] test_U13_reentrancyFromTokenBlocked() (gas: 23513615)
+[PASS] test_U13_reentrancyIntoRecoverBlocked() (gas: 7467930)
+[PASS] test_U14_gasFloor() (gas: 16736912)
+[PASS] test_U15_factory() (gas: 44438014)
+[PASS] test_U16_constructorRejectsWrongVerifier() (gas: 1914672)
+[PASS] test_U17_implementationIsLocked() (gas: 100139)
+[PASS] test_U1_withdrawEthAndErc20HappyPath() (gas: 51790815)
+[PASS] test_U2_replaySameSignatureFails() (gas: 13315231)
+[PASS] test_U3_secondMessageAtUsedLeafFails() (gas: 22473472)
+[PASS] test_U4_changingAnyFieldInvalidates() (gas: 14057762)
+[PASS] test_U5_signatureBoundToCellAndChain() (gas: 15836737)
+[PASS] test_U6_deadlineAndRecipientChecks() (gas: 142487831)
+[PASS] test_U7_leafZeroAndAboveBudgetRevert() (gas: 23025125)
+[PASS] test_U8_createCellRejectsBadKeys() (gas: 477354)
+[PASS] test_U9_rotateKey() (gas: 110648981)
+[PASS] test_U9b_rotateRejectsBadNewKey() (gas: 7356482)
+[PASS] test_domainSeparatorAndDigestViews() (gas: 23519)
+[PASS] test_receiveEth() (gas: 14434)
+Suite result: ok. 24 passed; 0 failed; 0 skipped; finished in 32.56s (32.53s CPU time)
+
+Ran 1 test for test/E2EWasm.t.sol:E2EWasmForkTest
+[PASS] test_E2E_wasmKeysAndSignaturesAgainstRealCell() (gas: 5241717)
+Logs:
+  E2E wasm: create, 3 withdrawals, rotate (mixed idx), recover, rebuild all OK; cell 0x66A37D84252e32D9092ba3353a9BB5B6A45D1906
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 18.19s (18.19s CPU time)
+
+Ran 5 tests for test/Invariants.t.sol:CellInvariantTest
+[PASS] invariant_U19_bitmapMatchesModel() (runs: 16, calls: 192, reverts: 0)
+
+╭-------------+------------+-------+---------+----------╮
+| Contract    | Selector   | Calls | Reverts | Discards |
++=======================================================+
+| CellHandler | junk       | 53    | 0       | 0        |
+|-------------+------------+-------+---------+----------|
+| CellHandler | rotate     | 49    | 0       | 0        |
+|-------------+------------+-------+---------+----------|
+| CellHandler | rotateBack | 53    | 0       | 0        |
+|-------------+------------+-------+---------+----------|
+| CellHandler | withdraw   | 37    | 0       | 0        |
+╰-------------+------------+-------+---------+----------╯
+
+[PASS] invariant_U19_noViolation() (runs: 16, calls: 192, reverts: 0)
+
+╭-------------+------------+-------+---------+----------╮
+| Contract    | Selector   | Calls | Reverts | Discards |
++=======================================================+
+| CellHandler | junk       | 53    | 0       | 0        |
+|-------------+------------+-------+---------+----------|
+| CellHandler | rotate     | 49    | 0       | 0        |
+|-------------+------------+-------+---------+----------|
+| CellHandler | rotateBack | 53    | 0       | 0        |
+|-------------+------------+-------+---------+----------|
+| CellHandler | withdraw   | 37    | 0       | 0        |
+╰-------------+------------+-------+---------+----------╯
+
+[PASS] invariant_U19_registryAppendOnly() (runs: 16, calls: 192, reverts: 0)
+
+╭-------------+------------+-------+---------+----------╮
+| Contract    | Selector   | Calls | Reverts | Discards |
++=======================================================+
+| CellHandler | junk       | 53    | 0       | 0        |
+|-------------+------------+-------+---------+----------|
+| CellHandler | rotate     | 49    | 0       | 0        |
+|-------------+------------+-------+---------+----------|
+| CellHandler | rotateBack | 53    | 0       | 0        |
+|-------------+------------+-------+---------+----------|
+| CellHandler | withdraw   | 37    | 0       | 0        |
+╰-------------+------------+-------+---------+----------╯
+
+[PASS] invariant_U19_stateMatchesModel() (runs: 16, calls: 192, reverts: 0)
+
+╭-------------+------------+-------+---------+----------╮
+| Contract    | Selector   | Calls | Reverts | Discards |
++=======================================================+
+| CellHandler | junk       | 53    | 0       | 0        |
+|-------------+------------+-------+---------+----------|
+| CellHandler | rotate     | 49    | 0       | 0        |
+|-------------+------------+-------+---------+----------|
+| CellHandler | rotateBack | 53    | 0       | 0        |
+|-------------+------------+-------+---------+----------|
+| CellHandler | withdraw   | 37    | 0       | 0        |
+╰-------------+------------+-------+---------+----------╯
+
+[PASS] invariant_budgetCapped() (runs: 16, calls: 192, reverts: 0)
+
+╭-------------+------------+-------+---------+----------╮
+| Contract    | Selector   | Calls | Reverts | Discards |
++=======================================================+
+| CellHandler | junk       | 53    | 0       | 0        |
+|-------------+------------+-------+---------+----------|
+| CellHandler | rotate     | 49    | 0       | 0        |
+|-------------+------------+-------+---------+----------|
+| CellHandler | rotateBack | 53    | 0       | 0        |
+|-------------+------------+-------+---------+----------|
+| CellHandler | withdraw   | 37    | 0       | 0        |
+╰-------------+------------+-------+---------+----------╯
+
+Suite result: ok. 5 passed; 0 failed; 0 skipped; finished in 51.60s (51.60s CPU time)
+
+Ran 5 tests for test/PayoutGas.t.sol:PayoutGasTest
+[PASS] test_Q1_floorBoundaryEoa() (gas: 19193831)
+Logs:
+  min gas limit (EOA payout): 488491
+
+[PASS] test_Q1_gasHungryTokenSucceedsWithSignedMinPayoutGas() (gas: 29340512)
+Logs:
+  min gas limit / gas seen by payout / slack: 602011 384581 74581
+
+[PASS] test_Q1_minPayoutGasBounds() (gas: 194200216)
+[PASS] test_Q1_smartWalletAbove200kSucceedsWithSignedMinPayoutGas() (gas: 25489152)
+Logs:
+  min gas limit / gas seen by payout / slack: 653611 428497 68497
+
+[PASS] test_Q1_underSpecifiedMinPayoutGasCanStillBeGriefed() (gas: 25827285)
+Suite result: ok. 5 passed; 0 failed; 0 skipped; finished in 596.40ms (582.53ms CPU time)
+
+Ran 1 test for test/Recover.t.sol:RecoverTest
+[PASS] test_U11_recover() (gas: 8460996610)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 11.37s (11.37s CPU time)
+
+Ran 2 tests for test/Fork.t.sol:ForkTest
+[PASS] test_F1_verifierAndSiblingPinnedOnBase() (gas: 12709)
+[PASS] test_F2_fullFlowOnBaseFork() (gas: 6890810685)
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 13.25s (13.25s CPU time)
+
+Ran 4 tests for test/Gas.t.sol:GasReport
+[PASS] test_gas_createCell() (gas: 94139541)
+Logs:
+  GAS | createCell | exec 206049 | calldata bytes 228 | calldata gas 2532
+
+[PASS] test_gas_recover() (gas: 6688955035)
+Logs:
+  GAS | recover | fresh Cell | exec 1784508 | calldata bytes 92004 | calldata gas 750336
+
+[PASS] test_gas_rotateKey() (gas: 494906029)
+Logs:
+  GAS | rotateKey leaf 2 | fresh Cell | exec 237580 | calldata bytes 3012 | calldata gas 40692
+
+[PASS] test_gas_withdrawFromSameState() (gas: 2347953157)
+Logs:
+  GAS | withdraw leaf 1 | A fresh Cell | exec 215000 | calldata bytes 2948 | calldata gas 39572
+  GAS | withdraw leaf 1 | B after one withdrawal | exec 178300 | calldata bytes 2948 | calldata gas 39536
+  GAS | withdraw leaf 128 | A fresh Cell | exec 270651 | calldata bytes 7012 | calldata gas 104368
+  GAS | withdraw leaf 128 | B after one withdrawal | exec 233951 | calldata bytes 7012 | calldata gas 104440
+  GAS | withdraw leaf 256 | A fresh Cell | exec 327059 | calldata bytes 11108 | calldata gas 169820
+  GAS | withdraw leaf 256 | B after one withdrawal | exec 307459 | calldata bytes 11108 | calldata gas 169760
+
+Suite result: ok. 4 passed; 0 failed; 0 skipped; finished in 12.07s (12.06s CPU time)
+
+Ran 3 tests for test/Verifier.t.sol:VerifierFactsTest
+[PASS] test_fact_commitmentFormulaMatchesFixture() (gas: 1041947)
+[PASS] test_fact_verifierIsStatelessAndBindsCommitment() (gas: 1163251)
+[PASS] test_fact_wasmStatelessEnvelopeVerifiesInSolidity() (gas: 2821121)
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 19.02ms (18.51ms CPU time)
+
+Ran 2 tests for test/WorstCasePayout.t.sol:WorstCasePayoutTest
+[PASS] test_B4_worstCase_leaf1_firstBitOfWord0() (gas: 218951334)
+Logs:
+  burner, leaf 1 | min accepted gas limit  511982
+     sweep gMin-3000..gMin+3000 step 37: completed / reverted-with-nothing-consumed 81 82
+  new account, leaf 1 | min accepted gas limit  484428
+     sweep gMin-3000..gMin+3000 step 37: completed / reverted-with-nothing-consumed 81 82
+
+[PASS] test_B4_worstCase_leaf256_firstBitOfWord1() (gas: 666119704)
+Logs:
+  burner, leaf 256 | min accepted gas limit  627824
+     sweep gMin-3000..gMin+3000 step 37: completed / reverted-with-nothing-consumed 81 82
+  new account, leaf 256 | min accepted gas limit  600269
+     sweep gMin-3000..gMin+3000 step 37: completed / reverted-with-nothing-consumed 81 82
+
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 2.50s (2.50s CPU time)
+
+Ran 1 test for test/SeedRegistry.t.sol:SeedRegistryTest
+[PASS] test_A1_sameSeedAtBudgets16And32_rotateRecoverCrossRoleAndAfterRecovery() (gas: 14012615510)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 21.78s (21.77s CPU time)
+
+Ran 11 test suites in 85.36s (164.56s CPU time): 52 tests passed, 0 failed, 0 skipped (52 total tests)
+forge-exit 0

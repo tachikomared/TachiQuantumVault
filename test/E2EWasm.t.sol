@@ -8,7 +8,9 @@ import {ShrincsTypes} from "../src/interfaces/IShrincsVerifierV4.sol";
 
 /// End to end on a Base fork with the REAL pinned verifier. Every seed, key and signature comes
 /// from tools/sign.mjs (Quip wasm signer) through tools/ffi.sh; nothing from the Solidity test signers.
-/// Seeds use the PROPOSED derivation path (QUESTIONS.md Q6), including mixed-index bundles.
+/// Seeds use derivation v2 (round 3, C2): BIP-39 test mnemonic -> HKDF-SHA512 over
+/// (domain, chainId, factory, account, role, index, budget), done inside tools/ffi.sh.
+/// C3: the test passes only key REFERENCES "role:index:budget" on argv; no seed ever appears on any argv.
 /// Opt-in (needs FFI + network): TQV_E2E=true FOUNDRY_FFI=true BASE_RPC_URL=... forge test --match-contract E2EWasmForkTest
 /// Skipped otherwise. No broadcast; nothing leaves the local fork.
 contract E2EWasmForkTest is Test {
@@ -19,7 +21,6 @@ contract E2EWasmForkTest is Test {
 
     TachiQuantumVaultFactory internal factory;
     TachiQuantumCell internal cell;
-    string internal master;
     address internal rcpt;
     uint64 internal d;
 
@@ -34,25 +35,28 @@ contract E2EWasmForkTest is Test {
         return vm.ffi(c);
     }
 
-    function _seed(uint256 role, uint256 index) internal returns (string memory) {
-        string[] memory c = new string[](7);
+    /// Key reference "role:index:budget" (role 0 = stateful, budget 1..256; role 1 = stateless, budget 0).
+    function _ref(uint256 role, uint256 index) internal pure returns (string memory) {
+        return string.concat(vm.toString(role), ":", vm.toString(index), ":", role == 0 ? vm.toString(B) : "0");
+    }
+
+    function _head(uint256 n, string memory op, string memory s, string memory l, uint32 budget)
+        internal
+        view
+        returns (string[] memory c)
+    {
+        c = new string[](n);
         c[0] = "tools/ffi.sh";
-        c[1] = "seed";
-        c[2] = master;
-        c[3] = vm.toString(block.chainid);
-        c[4] = vm.toString(address(factory));
-        c[5] = vm.toString(role);
-        c[6] = vm.toString(index);
-        return vm.toString(bytes32(_run(c)));
+        c[1] = op;
+        c[2] = vm.toString(block.chainid);
+        c[3] = vm.toString(address(factory));
+        c[4] = s;
+        c[5] = l;
+        c[6] = vm.toString(budget);
     }
 
     function _key(string memory s, string memory l, uint32 budget) internal returns (K memory k) {
-        string[] memory c = new string[](5);
-        c[0] = "tools/ffi.sh";
-        c[1] = "key";
-        c[2] = s;
-        c[3] = l;
-        c[4] = vm.toString(budget);
+        string[] memory c = _head(7, "key", s, l, budget);
         (k.spk, k.pkSeed, k.root, k.commitment) = abi.decode(_run(c), (bytes, bytes32, bytes32, bytes32));
     }
 
@@ -60,26 +64,16 @@ contract E2EWasmForkTest is Test {
         internal
         returns (ShrincsTypes.PublicKey memory pk, ShrincsTypes.Signature memory sig)
     {
-        string[] memory c = new string[](7);
-        c[0] = "tools/ffi.sh";
-        c[1] = "sign";
-        c[2] = s;
-        c[3] = l;
-        c[4] = vm.toString(B);
-        c[5] = vm.toString(leaf);
-        c[6] = vm.toString(digest);
+        string[] memory c = _head(9, "sign", s, l, B);
+        c[7] = vm.toString(leaf);
+        c[8] = vm.toString(digest);
         (pk, sig) = abi.decode(_run(c), (ShrincsTypes.PublicKey, ShrincsTypes.Signature));
         assertEq(sig.authPath.length, leaf, "wasm leaf");
     }
 
     function _stateless(string memory s, string memory l, bytes32 digest) internal returns (bytes memory) {
-        string[] memory c = new string[](6);
-        c[0] = "tools/ffi.sh";
-        c[1] = "stateless";
-        c[2] = s;
-        c[3] = l;
-        c[4] = vm.toString(B);
-        c[5] = vm.toString(digest);
+        string[] memory c = _head(8, "stateless", s, l, B);
+        c[7] = vm.toString(digest);
         return _run(c);
     }
 
@@ -100,23 +94,24 @@ contract E2EWasmForkTest is Test {
         assertEq(block.chainid, 8453);
         assertEq(VERIFIER.codehash, VERIFIER_CODEHASH, "pinned verifier on fork");
         factory = new TachiQuantumVaultFactory(VERIFIER);
-        master = vm.toString(keccak256("tqv e2e master seed (TEST ONLY, public)"));
         rcpt = address(uint160(uint256(keccak256(abi.encode("tqv e2e recipient", block.number)))));
         assertEq(rcpt.code.length, 0);
         d = uint64(block.timestamp + 1 hours);
 
-        string memory s0 = _seed(0, 0);
-        string memory s1 = _seed(0, 1);
-        string memory s2 = _seed(0, 2);
-        string memory l0 = _seed(1, 0);
-        string memory l1 = _seed(1, 1);
-        assertTrue(keccak256(bytes(s0)) != keccak256(bytes(l0)) && keccak256(bytes(s0)) != keccak256(bytes(s1)));
+        string memory s0 = _ref(0, 0);
+        string memory s1 = _ref(0, 1);
+        string memory s2 = _ref(0, 2);
+        string memory l0 = _ref(1, 0);
+        string memory l1 = _ref(1, 1);
 
         // grafting relies on the stateless half being a function of its seed only (not of the budget)
         K memory a4 = _key(l0, "none", 4);
         K memory a8 = _key(l0, "none", 8);
         assertEq(a4.pkSeed, a8.pkSeed, "stateless pkSeed independent of budget");
         assertEq(a4.root, a8.root, "stateless root independent of budget");
+        // distinct references give distinct keys (derivation v2 separates role and index)
+        assertTrue(_key(s0, l0, B).commitment != _key(s1, l0, B).commitment, "index separates");
+        assertTrue(_key(l0, "none", 4).pkSeed != _key(s0, "none", 4).pkSeed, "role separates");
 
         // create: bundle (stateful idx 0, stateless idx 0), pre-funded predicted address
         K memory k0 = _key(s0, l0, B);
@@ -145,7 +140,7 @@ contract E2EWasmForkTest is Test {
 
         // Q6 rebuild rule: master seed + on-chain (epoch, recoveryCount) => current bundle
         (bytes32 cNow, uint64 ep, uint64 n, , uint64 rc) = cell.state();
-        K memory rebuilt = _key(_seed(0, ep - 1), _seed(1, rc), B);
+        K memory rebuilt = _key(_ref(0, ep - 1), _ref(1, rc), B);
         assertEq(rebuilt.commitment, cNow, "rebuild from (epoch-1, recoveryCount)");
         assertEq(ep, 3);
         assertEq(rc, 1);

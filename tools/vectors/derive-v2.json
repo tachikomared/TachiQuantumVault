@@ -1,0 +1,114 @@
+{
+  "scheme": "TachiQuantumVault/seed-derivation/v2",
+  "note": "PUBLIC TEST MNEMONICS ONLY",
+  "vectors": [
+    {
+      "mnemonic": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+      "passphrase": "",
+      "chainId": "8453",
+      "factory": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+      "account": "0",
+      "role": 0,
+      "index": "0",
+      "budget": "16",
+      "seed": "0xf18df8d943ad474b90652153f1d08cc4b42f577e03f5c42949dbb0671dbc009e",
+      "statefulPkSeed": "0x11a7b76efd29a3f862ec4ce6b057d16c4fc5ac669e58fcba1ff296f3316d6f20"
+    },
+    {
+      "mnemonic": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+      "passphrase": "",
+      "chainId": "8453",
+      "factory": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+      "account": "0",
+      "role": 0,
+      "index": "0",
+      "budget": "32",
+      "seed": "0x9f1cdc9429eea257fbb85f617179c808f504916e0fd2501c5a325d2f28c87cd9",
+      "statefulPkSeed": "0x799637e637fedca0bacd8ef0bdf2144081343a37b840f8391a13a3e03bc69a31"
+    },
+    {
+      "mnemonic": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+      "passphrase": "",
+      "chainId": "8453",
+      "factory": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+      "account": "0",
+      "role": 1,
+      "index": "0",
+      "budget": "0",
+      "seed": "0xcbc3e41ed57ac99de681406b22bddf4045e965523f6306c8f2ab25a6c165a0bd",
+      "statefulPkSeed": null
+    },
+    {
+      "mnemonic": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+      "passphrase": "",
+      "chainId": "8453",
+      "factory": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+      "account": "0",
+      "role": 0,
+      "index": "1",
+      "budget": "16",
+      "seed": "0x380e7934810bd31c75e41ebf536a6898779eac8e745d49f3a3d7b3b4bcf16527",
+      "statefulPkSeed": "0x1ec59f2eeb5f5b2a4cef070621b40a2cfb574124e7f8fae722061672c3b24b4e"
+    },
+    {
+      "mnemonic": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+      "passphrase": "",
+      "chainId": "84532",
+      "factory": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+      "account": "0",
+      "role": 0,
+      "index": "0",
+      "budget": "16",
+      "seed": "0x7fbbefced3d036a742709488bd8674ba54450f62815b8d3b33fb8a811b6de0c1",
+      "statefulPkSeed": "0x92e16b68d658d81e1dfe6d6f0115e31fed56ab6336682e8930465768751cde2a"
+    },
+    {
+      "mnemonic": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+      "passphrase": "",
+      "chainId": "8453",
+      "factory": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+      "account": "0",
+      "role": 0,
+      "index": "0",
+      "budget": "16",
+      "seed": "0x9d8f9fe17f2215e0603537c61c7f85052a3d9b8072f9b8bcf08359b1f924e422",
+      "statefulPkSeed": "0x3f74d0a50dd15b64934ae35f2756df0dfd29c945a4547c239aa644339d8ff880"
+    },
+    {
+      "mnemonic": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+      "passphrase": "TREZOR",
+      "chainId": "8453",
+      "factory": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+      "account": "0",
+      "role": 0,
+      "index": "0",
+      "budget": "16",
+      "seed": "0xa96c10dcb8881ba4e1d3c06e0515aacb336dc13be3d8b32d2d0031521e30d9f9",
+      "statefulPkSeed": "0x7b4513f2dbcbdde4a2d657d3427d89e3a063b8bc4d39b44759d5c6ef8988148c"
+    },
+    {
+      "mnemonic": "legal winner thank year wave sausage worth useful legal winner thank yellow",
+      "passphrase": "",
+      "chainId": "8453",
+      "factory": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+      "account": "0",
+      "role": 0,
+      "index": "0",
+      "budget": "16",
+      "seed": "0x8603be51d56f27db70fa77d4cc974b5b27dfee765c92cc19b7e778f3f00e4df7",
+      "statefulPkSeed": "0x4d01ee3434269674b3102a53434265ad6fa587810a1a319df5af4f03f57ee77f"
+    },
+    {
+      "mnemonic": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+      "passphrase": "",
+      "chainId": "18446744073709551617",
+      "factory": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+      "account": "4294967296",
+      "role": 0,
+      "index": "1099511627776",
+      "budget": "256",
+      "seed": "0x31aa1bccd548915b29211d247443cf98c59add8fdc8874bbea258973a8288e60",
+      "statefulPkSeed": "0xad194837f66f49c72309b9bbba86c0c9931453bec3eb126f6b29595026545b03"
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+# derive-v2 test, tree = round3-wip af854a4 + generated vectors, 2026-12-06T03:33:57Z
+PASS BIP-39 official vector (TREZOR) reproduced by the independent PBKDF2
+PASS vector 0: independent == committed == sign.mjs (0xf18df8d943ad474b...)
+PASS vector 0: statefulPkSeed from wasm keygen == committed
+PASS vector 1: independent == committed == sign.mjs (0x9f1cdc9429eea257...)
+PASS vector 1: statefulPkSeed from wasm keygen == committed
+PASS vector 2: independent == committed == sign.mjs (0xcbc3e41ed57ac99d...)
+PASS vector 3: independent == committed == sign.mjs (0x380e7934810bd31c...)
+PASS vector 3: statefulPkSeed from wasm keygen == committed
+PASS vector 4: independent == committed == sign.mjs (0x7fbbefced3d036a7...)
+PASS vector 4: statefulPkSeed from wasm keygen == committed
+PASS vector 5: independent == committed == sign.mjs (0x9d8f9fe17f2215e0...)
+PASS vector 5: statefulPkSeed from wasm keygen == committed
+PASS vector 6: independent == committed == sign.mjs (0xa96c10dcb8881ba4...)
+PASS vector 6: statefulPkSeed from wasm keygen == committed
+PASS vector 7: independent == committed == sign.mjs (0x8603be51d56f27db...)
+PASS vector 7: statefulPkSeed from wasm keygen == committed
+PASS vector 8: independent == committed == sign.mjs (0x31aa1bccd548915b...)
+PASS vector 8: statefulPkSeed from wasm keygen == committed
+PASS all vector seeds distinct (budget, role, index, chain, factory, passphrase, mnemonic each change the seed)
+PASS budget 16 vs 32: different seed and different statefulPkSeed
+PASS chain id > 2^64, account > 2^32, index > 2^40 used at full width
+PASS argv --seed <v> refused with exit 2, value not echoed
+PASS argv --seed=<v> refused with exit 2, value not echoed
+PASS argv --stateless-seed <v> refused with exit 2, value not echoed
+PASS argv --stateless-seed=<v> refused with exit 2, value not echoed
+PASS argv --master <v> refused with exit 2, value not echoed
+PASS argv --master=<v> refused with exit 2, value not echoed
+PASS argv --mnemonic <v> refused with exit 2, value not echoed
+PASS argv --mnemonic=<v> refused with exit 2, value not echoed
+PASS argv --passphrase <v> refused with exit 2, value not echoed
+PASS argv --passphrase=<v> refused with exit 2, value not echoed
+PASS argv --secrets <v> refused with exit 2, value not echoed
+PASS argv --secrets=<v> refused with exit 2, value not echoed
+PASS mnemonic with a bad checksum rejected
+PASS stateless role with non-zero budget rejected
+PASS stateful role with budget 0 rejected
+PASS stateful role with budget 257 rejected
+PASS role 2 rejected
+PASS 19-byte factory rejected
+PASS --secrets-file gives the same seed as stdin
+derive-v2 test: 40 passed, 0 failed
+exit 0
