@@ -1,0 +1,60 @@
+# C4 check on round3-wip d5164b15037b257a54ffe1374da5ce1064a9535f (tree = round3 7b21b8c + tools/package-lock.json + tools/setup-deps.sh)
+# date: 2026-12-06T15:02:41Z
+$ rm -rf lib tools/node_modules && bash tools/setup-deps.sh
+deps ok: hashsigs-solidity@0b8a74bc63e727bc2fdbb492c94879a6b3b5f8b8 forge-std@620536fa5277db4e3fd46772d5cbc1ea0696fb43 openzeppelin-contracts@c64a1edb67b6e3f4a15cca8909c9482ad33a02b0
+# fetched lib/ tree hashes equal the gitlink-pinned clone (sha256 over sorted path+content):
+335 6925adcd3b211952eac86711356a90cb46adcbcfa38f80fddc74eae2fb464bf1 lib/openzeppelin-contracts/contracts
+335 6925adcd3b211952eac86711356a90cb46adcbcfa38f80fddc74eae2fb464bf1 /tmp/tqv/lib/openzeppelin-contracts/contracts
+31 1609bae06c883fd323c1904251f4e78b4f8235763b533f456b22801512895cb2 lib/forge-std/src
+31 1609bae06c883fd323c1904251f4e78b4f8235763b533f456b22801512895cb2 /tmp/tqv/lib/forge-std/src
+29 88f7db831592054a009573f02b79422890810d9e898988b2c1c75fbe2b4e3c61 lib/hashsigs-solidity/contracts
+29 88f7db831592054a009573f02b79422890810d9e898988b2c1c75fbe2b4e3c61 /tmp/tqv/lib/hashsigs-solidity/contracts
+$ (cd tools && npm ci --ignore-scripts)   # npm 10.9.2
+added 19 packages
+installed @noble/hashes 1.8.0
+installed @quip.network/hashsigs-wasm 0.2.1
+installed @scure/bip39 1.5.4
+installed viem 2.21.0
+$ node tools/test-derive.mjs
+PASS BIP-39 official vector (TREZOR) reproduced by the independent PBKDF2
+PASS vector 0: independent == committed == sign.mjs (0xf18df8d943ad474b...)
+PASS vector 0: statefulPkSeed from wasm keygen == committed
+PASS vector 1: independent == committed == sign.mjs (0x9f1cdc9429eea257...)
+PASS vector 1: statefulPkSeed from wasm keygen == committed
+PASS vector 2: independent == committed == sign.mjs (0xcbc3e41ed57ac99d...)
+PASS vector 3: independent == committed == sign.mjs (0x380e7934810bd31c...)
+PASS vector 3: statefulPkSeed from wasm keygen == committed
+PASS vector 4: independent == committed == sign.mjs (0x7fbbefced3d036a7...)
+PASS vector 4: statefulPkSeed from wasm keygen == committed
+PASS vector 5: independent == committed == sign.mjs (0x9d8f9fe17f2215e0...)
+PASS vector 5: statefulPkSeed from wasm keygen == committed
+PASS vector 6: independent == committed == sign.mjs (0xa96c10dcb8881ba4...)
+PASS vector 6: statefulPkSeed from wasm keygen == committed
+PASS vector 7: independent == committed == sign.mjs (0x8603be51d56f27db...)
+PASS vector 7: statefulPkSeed from wasm keygen == committed
+PASS vector 8: independent == committed == sign.mjs (0x31aa1bccd548915b...)
+PASS vector 8: statefulPkSeed from wasm keygen == committed
+PASS all vector seeds distinct (budget, role, index, chain, factory, passphrase, mnemonic each change the seed)
+PASS budget 16 vs 32: different seed and different statefulPkSeed
+PASS chain id > 2^64, account > 2^32, index > 2^40 used at full width
+PASS argv --seed <v> refused with exit 2, value not echoed
+PASS argv --seed=<v> refused with exit 2, value not echoed
+PASS argv --stateless-seed <v> refused with exit 2, value not echoed
+PASS argv --stateless-seed=<v> refused with exit 2, value not echoed
+PASS argv --master <v> refused with exit 2, value not echoed
+PASS argv --master=<v> refused with exit 2, value not echoed
+PASS argv --mnemonic <v> refused with exit 2, value not echoed
+PASS argv --mnemonic=<v> refused with exit 2, value not echoed
+PASS argv --passphrase <v> refused with exit 2, value not echoed
+PASS argv --passphrase=<v> refused with exit 2, value not echoed
+PASS argv --secrets <v> refused with exit 2, value not echoed
+PASS argv --secrets=<v> refused with exit 2, value not echoed
+PASS mnemonic with a bad checksum rejected
+PASS stateless role with non-zero budget rejected
+PASS stateful role with budget 0 rejected
+PASS stateful role with budget 257 rejected
+PASS role 2 rejected
+PASS 19-byte factory rejected
+PASS --secrets-file gives the same seed as stdin
+derive-v2 test: 40 passed, 0 failed
+exit 0

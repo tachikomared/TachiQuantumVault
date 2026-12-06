@@ -6,7 +6,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 HS_REV=0b8a74bc63e727bc2fdbb492c94879a6b3b5f8b8
 FS_REV=620536fa5277db4e3fd46772d5cbc1ea0696fb43   # forge-std v1.16.1, as pinned by hashsigs-solidity foundry.lock
-OZ_TAG=v5.4.0
+OZ_REV=c64a1edb67b6e3f4a15cca8909c9482ad33a02b0   # openzeppelin-contracts commit tagged v5.4.0
 fetch() { # url dest
   local tmp; tmp=$(mktemp)
   curl -sSL -m 120 -o "$tmp" "$1"
@@ -18,5 +18,5 @@ fetch() { # url dest
 [ -f lib/hashsigs-solidity/contracts/SHRINCS.sol ] || fetch https://codeload.github.com/QuipNetwork/hashsigs-solidity/tar.gz/$HS_REV lib/hashsigs-solidity
 [ -f lib/forge-std/src/Test.sol ] || fetch https://codeload.github.com/foundry-rs/forge-std/tar.gz/$FS_REV lib/forge-std
 [ -f lib/hashsigs-solidity/lib/forge-std/src/Test.sol ] || { mkdir -p lib/hashsigs-solidity/lib; cp -r lib/forge-std lib/hashsigs-solidity/lib/forge-std; }
-[ -f lib/openzeppelin-contracts/contracts/proxy/Clones.sol ] || fetch https://codeload.github.com/OpenZeppelin/openzeppelin-contracts/tar.gz/refs/tags/$OZ_TAG lib/openzeppelin-contracts
-echo "deps ok: hashsigs-solidity@$HS_REV forge-std@$FS_REV openzeppelin-contracts@$OZ_TAG"
+[ -f lib/openzeppelin-contracts/contracts/proxy/Clones.sol ] || fetch https://codeload.github.com/OpenZeppelin/openzeppelin-contracts/tar.gz/$OZ_REV lib/openzeppelin-contracts
+echo "deps ok: hashsigs-solidity@$HS_REV forge-std@$FS_REV openzeppelin-contracts@$OZ_REV"
