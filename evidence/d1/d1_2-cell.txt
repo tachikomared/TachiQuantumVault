@@ -1,0 +1,42 @@
+# Round 3 D1 clean run, part 2-cell
+# commit: branch round3 head 7b21b8c23d3cd553108a26957702a55185c7bd15
+# submodule lib/forge-std foundry-rs/forge-std @ 620536fa5277db4e3fd46772d5cbc1ea0696fb43
+# submodule lib/hashsigs-solidity QuipNetwork/hashsigs-solidity @ 0b8a74bc63e727bc2fdbb492c94879a6b3b5f8b8
+# submodule lib/openzeppelin-contracts OpenZeppelin/openzeppelin-contracts @ c64a1edb67b6e3f4a15cca8909c9482ad33a02b0
+# date: 2026-12-06T14:52:16Z
+# forge Version: 1.7.1-dev
+# Commit SHA: 4072e48705af9d93e3c0f6e29e93b5e9a40caed8
+# BASE_RPC_URL=https://base-rpc.publicnode.com TQV_E2E=true FOUNDRY_FFI=true
+$ forge clean
+$ forge test -vv --ffi --match-path 'test/Cell.t.sol'
+Compiling 44 files with Solc 0.8.35
+Solc 0.8.35 finished in 8.50s
+Compiler run successful!
+Ran 24 tests for test/Cell.t.sol:CellTest
+[PASS] testFuzz_U18_amountsAndRecipients(uint256,address) (runs: 1000, μ: 24501793, ~: 16105086)
+[PASS] testFuzz_U18_leafOrder(uint256) (runs: 1000, μ: 182831845, ~: 159350247)
+[PASS] test_INV8_noDelegatecallOrSelfdestructOpcodes() (gas: 2361757)
+[PASS] test_U10_rotateBackToSeenTreeReverts() (gas: 33709715)
+[PASS] test_U12_tokenEdgeCases() (gas: 382522534)
+[PASS] test_U13_reentrancyFromEthRecipientBlocked() (gas: 52904598)
+[PASS] test_U13_reentrancyFromTokenBlocked() (gas: 23513615)
+[PASS] test_U13_reentrancyIntoRecoverBlocked() (gas: 7467930)
+[PASS] test_U14_gasFloor() (gas: 16736912)
+[PASS] test_U15_factory() (gas: 44438014)
+[PASS] test_U16_constructorRejectsWrongVerifier() (gas: 1914672)
+[PASS] test_U17_implementationIsLocked() (gas: 100139)
+[PASS] test_U1_withdrawEthAndErc20HappyPath() (gas: 51790815)
+[PASS] test_U2_replaySameSignatureFails() (gas: 13315231)
+[PASS] test_U3_secondMessageAtUsedLeafFails() (gas: 22473472)
+[PASS] test_U4_changingAnyFieldInvalidates() (gas: 14057762)
+[PASS] test_U5_signatureBoundToCellAndChain() (gas: 15836737)
+[PASS] test_U6_deadlineAndRecipientChecks() (gas: 142487831)
+[PASS] test_U7_leafZeroAndAboveBudgetRevert() (gas: 23025125)
+[PASS] test_U8_createCellRejectsBadKeys() (gas: 477354)
+[PASS] test_U9_rotateKey() (gas: 110648981)
+[PASS] test_U9b_rotateRejectsBadNewKey() (gas: 7356482)
+[PASS] test_domainSeparatorAndDigestViews() (gas: 23519)
+[PASS] test_receiveEth() (gas: 14434)
+Suite result: ok. 24 passed; 0 failed; 0 skipped; finished in 267.75s (348.95s CPU time)
+Ran 1 test suite in 267.75s (267.75s CPU time): 24 tests passed, 0 failed, 0 skipped (24 total tests)
+exit 0 secs 277

@@ -1,0 +1,57 @@
+# Round 3 D1 clean run, part 3-unit
+# commit: branch round3 head 7b21b8c23d3cd553108a26957702a55185c7bd15
+# submodule lib/forge-std foundry-rs/forge-std @ 620536fa5277db4e3fd46772d5cbc1ea0696fb43
+# submodule lib/hashsigs-solidity QuipNetwork/hashsigs-solidity @ 0b8a74bc63e727bc2fdbb492c94879a6b3b5f8b8
+# submodule lib/openzeppelin-contracts OpenZeppelin/openzeppelin-contracts @ c64a1edb67b6e3f4a15cca8909c9482ad33a02b0
+# date: 2026-12-06T14:57:04Z
+# forge Version: 1.7.1-dev
+# Commit SHA: 4072e48705af9d93e3c0f6e29e93b5e9a40caed8
+# BASE_RPC_URL=https://base-rpc.publicnode.com TQV_E2E=true FOUNDRY_FFI=true
+$ forge clean
+$ forge test -vv --ffi --match-path 'test/{Binding,PayoutGas,SeedRegistry,Verifier,WorstCasePayout}.t.sol'
+Compiling 47 files with Solc 0.8.35
+Solc 0.8.35 finished in 12.00s
+Compiler run successful!
+Ran 4 tests for test/Binding.t.sol:BindingTest
+[PASS] testFuzz_B2_noUnsignedCallChangesState(address,uint8,bytes32,uint32,uint256) (runs: 1000, μ: 540590, ~: 540668)
+[PASS] testFuzz_B2_sameSignedActionSameResultFromAnySender(address,address) (runs: 1000, μ: 1329600, ~: 1330095)
+[PASS] test_B2_digestsMatchLiteralTypehashStrings() (gas: 483715)
+[PASS] test_B2_signatureForNonceNFailsAfterAnotherActionInSameEpoch() (gas: 43161882)
+Suite result: ok. 4 passed; 0 failed; 0 skipped; finished in 5.64s (5.60s CPU time)
+Ran 5 tests for test/PayoutGas.t.sol:PayoutGasTest
+[PASS] test_Q1_floorBoundaryEoa() (gas: 19193831)
+Logs:
+  min gas limit (EOA payout): 488491
+[PASS] test_Q1_gasHungryTokenSucceedsWithSignedMinPayoutGas() (gas: 29340512)
+Logs:
+  min gas limit / gas seen by payout / slack: 602011 384581 74581
+[PASS] test_Q1_minPayoutGasBounds() (gas: 194200216)
+[PASS] test_Q1_smartWalletAbove200kSucceedsWithSignedMinPayoutGas() (gas: 25489152)
+Logs:
+  min gas limit / gas seen by payout / slack: 653611 428497 68497
+[PASS] test_Q1_underSpecifiedMinPayoutGasCanStillBeGriefed() (gas: 25827285)
+Suite result: ok. 5 passed; 0 failed; 0 skipped; finished in 1.14s (1.13s CPU time)
+Ran 3 tests for test/Verifier.t.sol:VerifierFactsTest
+[PASS] test_fact_commitmentFormulaMatchesFixture() (gas: 1041947)
+[PASS] test_fact_verifierIsStatelessAndBindsCommitment() (gas: 1163251)
+[PASS] test_fact_wasmStatelessEnvelopeVerifiesInSolidity() (gas: 2821121)
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 8.71ms (8.16ms CPU time)
+Ran 2 tests for test/WorstCasePayout.t.sol:WorstCasePayoutTest
+[PASS] test_B4_worstCase_leaf1_firstBitOfWord0() (gas: 218951334)
+Logs:
+  burner, leaf 1 | min accepted gas limit  511982
+     sweep gMin-3000..gMin+3000 step 37: completed / reverted-with-nothing-consumed 81 82
+  new account, leaf 1 | min accepted gas limit  484428
+     sweep gMin-3000..gMin+3000 step 37: completed / reverted-with-nothing-consumed 81 82
+[PASS] test_B4_worstCase_leaf256_firstBitOfWord1() (gas: 666119704)
+Logs:
+  burner, leaf 256 | min accepted gas limit  627824
+     sweep gMin-3000..gMin+3000 step 37: completed / reverted-with-nothing-consumed 81 82
+  new account, leaf 256 | min accepted gas limit  600269
+     sweep gMin-3000..gMin+3000 step 37: completed / reverted-with-nothing-consumed 81 82
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 2.45s (2.44s CPU time)
+Ran 1 test for test/SeedRegistry.t.sol:SeedRegistryTest
+[PASS] test_A1_sameSeedAtBudgets16And32_rotateRecoverCrossRoleAndAfterRecovery() (gas: 14012615510)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 16.74s (16.74s CPU time)
+Ran 5 test suites in 16.75s (25.98s CPU time): 15 tests passed, 0 failed, 0 skipped (15 total tests)
+exit 0 secs 29

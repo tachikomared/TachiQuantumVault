@@ -1,0 +1,38 @@
+# Round 3 D1 clean run, part 4-recover-gas
+# commit: branch round3 head 7b21b8c23d3cd553108a26957702a55185c7bd15
+# submodule lib/forge-std foundry-rs/forge-std @ 620536fa5277db4e3fd46772d5cbc1ea0696fb43
+# submodule lib/hashsigs-solidity QuipNetwork/hashsigs-solidity @ 0b8a74bc63e727bc2fdbb492c94879a6b3b5f8b8
+# submodule lib/openzeppelin-contracts OpenZeppelin/openzeppelin-contracts @ c64a1edb67b6e3f4a15cca8909c9482ad33a02b0
+# date: 2026-12-06T14:57:41Z
+# forge Version: 1.7.1-dev
+# Commit SHA: 4072e48705af9d93e3c0f6e29e93b5e9a40caed8
+# BASE_RPC_URL=https://base-rpc.publicnode.com TQV_E2E=true FOUNDRY_FFI=true
+$ forge clean
+$ forge test -vv --ffi --match-path 'test/{Recover,Gas}.t.sol'
+Compiling 44 files with Solc 0.8.35
+Solc 0.8.35 finished in 8.25s
+Compiler run successful!
+Ran 1 test for test/Recover.t.sol:RecoverTest
+[PASS] test_U11_recover() (gas: 8460996610)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 11.26s (11.26s CPU time)
+Ran 4 tests for test/Gas.t.sol:GasReport
+[PASS] test_gas_createCell() (gas: 94139541)
+Logs:
+  GAS | createCell | exec 206049 | calldata bytes 228 | calldata gas 2532
+[PASS] test_gas_recover() (gas: 6688955035)
+Logs:
+  GAS | recover | fresh Cell | exec 1784508 | calldata bytes 92004 | calldata gas 750336
+[PASS] test_gas_rotateKey() (gas: 494906029)
+Logs:
+  GAS | rotateKey leaf 2 | fresh Cell | exec 237580 | calldata bytes 3012 | calldata gas 40692
+[PASS] test_gas_withdrawFromSameState() (gas: 2347953157)
+Logs:
+  GAS | withdraw leaf 1 | A fresh Cell | exec 215000 | calldata bytes 2948 | calldata gas 39572
+  GAS | withdraw leaf 1 | B after one withdrawal | exec 178300 | calldata bytes 2948 | calldata gas 39536
+  GAS | withdraw leaf 128 | A fresh Cell | exec 270651 | calldata bytes 7012 | calldata gas 104368
+  GAS | withdraw leaf 128 | B after one withdrawal | exec 233951 | calldata bytes 7012 | calldata gas 104440
+  GAS | withdraw leaf 256 | A fresh Cell | exec 327059 | calldata bytes 11108 | calldata gas 169820
+  GAS | withdraw leaf 256 | B after one withdrawal | exec 307459 | calldata bytes 11108 | calldata gas 169760
+Suite result: ok. 4 passed; 0 failed; 0 skipped; finished in 14.22s (15.31s CPU time)
+Ran 2 test suites in 14.22s (25.48s CPU time): 5 tests passed, 0 failed, 0 skipped (5 total tests)
+exit 0 secs 23

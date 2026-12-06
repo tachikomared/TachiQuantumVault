@@ -1,0 +1,26 @@
+# Round 3 D1 clean run, part 1-invariants
+# commit: branch round3 head 7b21b8c23d3cd553108a26957702a55185c7bd15
+# submodule lib/forge-std foundry-rs/forge-std @ 620536fa5277db4e3fd46772d5cbc1ea0696fb43
+# submodule lib/hashsigs-solidity QuipNetwork/hashsigs-solidity @ 0b8a74bc63e727bc2fdbb492c94879a6b3b5f8b8
+# submodule lib/openzeppelin-contracts OpenZeppelin/openzeppelin-contracts @ c64a1edb67b6e3f4a15cca8909c9482ad33a02b0
+# date: 2026-12-06T14:46:09Z
+# forge Version: 1.7.1-dev
+# Commit SHA: 4072e48705af9d93e3c0f6e29e93b5e9a40caed8
+# BASE_RPC_URL=https://base-rpc.publicnode.com TQV_E2E=true FOUNDRY_FFI=true
+$ forge clean
+$ forge test -vv --ffi --match-path 'test/Invariants.t.sol'
+Compiling 43 files with Solc 0.8.35
+Solc 0.8.35 finished in 8.60s
+Compiler run successful!
+Ran 1 test for test/Invariants.t.sol:CellInvariantTest
+[PASS] invariant_U19() (runs: 256, calls: 12800, reverts: 0)
+╭-------------+------------+-------+---------+----------╮
++=======================================================+
+|-------------+------------+-------+---------+----------|
+|-------------+------------+-------+---------+----------|
+|-------------+------------+-------+---------+----------|
+|-------------+------------+-------+---------+----------|
+╰-------------+------------+-------+---------+----------╯
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 348.98s (302.10s CPU time)
+Ran 1 test suite in 348.98s (348.98s CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)
+exit 0 secs 358

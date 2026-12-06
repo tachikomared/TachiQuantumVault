@@ -1,0 +1,25 @@
+# Round 3 D1 clean run, part 5-fork-e2e
+# commit: branch round3 head 7b21b8c23d3cd553108a26957702a55185c7bd15
+# submodule lib/forge-std foundry-rs/forge-std @ 620536fa5277db4e3fd46772d5cbc1ea0696fb43
+# submodule lib/hashsigs-solidity QuipNetwork/hashsigs-solidity @ 0b8a74bc63e727bc2fdbb492c94879a6b3b5f8b8
+# submodule lib/openzeppelin-contracts OpenZeppelin/openzeppelin-contracts @ c64a1edb67b6e3f4a15cca8909c9482ad33a02b0
+# date: 2026-12-06T14:58:13Z
+# forge Version: 1.7.1-dev
+# Commit SHA: 4072e48705af9d93e3c0f6e29e93b5e9a40caed8
+# BASE_RPC_URL=https://base-rpc.publicnode.com TQV_E2E=true FOUNDRY_FFI=true
+$ forge clean
+$ forge test -vv --ffi --match-path 'test/{Fork,E2EWasm}.t.sol'
+Compiling 44 files with Solc 0.8.35
+Solc 0.8.35 finished in 7.99s
+Compiler run successful!
+Ran 2 tests for test/Fork.t.sol:ForkTest
+[PASS] test_F1_verifierAndSiblingPinnedOnBase() (gas: 12709)
+[PASS] test_F2_fullFlowOnBaseFork() (gas: 6602056852)
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 12.41s (12.41s CPU time)
+Ran 1 test for test/E2EWasm.t.sol:E2EWasmForkTest
+[PASS] test_E2E_wasmKeysAndSignaturesAgainstRealCell() (gas: 5241765)
+Logs:
+  E2E wasm: create, 3 withdrawals, rotate (mixed idx), recover, rebuild all OK; cell 0x66A37D84252e32D9092ba3353a9BB5B6A45D1906
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 16.19s (16.19s CPU time)
+Ran 2 test suites in 16.19s (28.60s CPU time): 3 tests passed, 0 failed, 0 skipped (3 total tests)
+exit 0 secs 25
