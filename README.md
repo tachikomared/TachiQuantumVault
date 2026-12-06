@@ -24,11 +24,11 @@ BASE_RPC_URL=https://base-rpc.publicnode.com forge test --match-contract ForkTes
 forge test --match-contract GasReport -vv                      # gas table
 ```
 
-Local tests etch the production runtime bytecode of the verifier and its stateless sibling (read from Base, codehashes asserted in `setUp`) at their real addresses, so tests run against byte-identical code. Signatures come from Quip's in-Solidity test signers (`lib/hashsigs-solidity/test/helpers`). Some tests are slow (stateless signing in Solidity takes about 15 s).
+Local tests etch the production runtime bytecode of the verifier and its stateless sibling (read from Base, codehashes asserted in `setUp`) at their real addresses, so tests run against byte-identical code. Signatures come from Quip's in-Solidity test signers (`lib/hashsigs-solidity/test/helpers`). Some tests are slow: stateless signing in Solidity takes seconds per signature, and the invariant suite runs for several minutes.
 
-Signer tool for manual fork/testnet testing: `cd tools && npm install && node sign.mjs` (see the file header). Leaf discipline is the caller's job.
+Signer tool for manual fork/testnet testing: `cd tools && npm ci --ignore-scripts && node sign.mjs` (see the file header). It reads seeds and mnemonics only from stdin or `--secrets-file`, never from the command line. Leaf discipline is the caller's job.
 
-Deployment script `script/Deploy.s.sol` is written and **has not been executed**. Mainnet deployment needs explicit owner approval after independent review.
+Deployment script `script/Deploy.s.sol` has only been dry-run against a Base fork, with no broadcast and no signer (`evidence/d3/deploy_dryrun_raw.txt`). Mainnet deployment needs explicit owner approval after independent review.
 
 ## Known limits
 
@@ -39,9 +39,11 @@ Deployment script `script/Deploy.s.sol` is written and **has not been executed**
 - ERC-721 and ERC-1155 are not supported in v1. NFTs sent to a Cell cannot be withdrawn.
 - Fee-on-transfer and rebasing tokens work only as far as a plain `transfer` works for them.
 - Tokens that can blacklist or pause may refuse the transfer; the signature is then consumed and the user signs again.
+- Token return values: a transfer counts as paid only if the call succeeds and returns either nothing or a word equal to 1. A token that returns `false`, returns fewer than 32 bytes, or returns any other value is reported as failed (`WithdrawFailed`): the leaf and nonce are consumed and the tokens stay in the Cell.
+- ETH sent to the implementation contract (the address clones point to, `factory.implementation()`) is lost. The implementation accepts ETH but is locked and can never be initialized, so nothing can ever move it out. Send only to your own Cell's address.
 - One key must never be used on two chains or two factories. The contract cannot enforce this; the client must derive keys per chain and per factory.
 - Signing two different messages at the same leaf weakens the key. The client must reserve a leaf durably before signing.
-- A withdrawal's payout gets roughly the remaining gas after verification; a submitter can choose gas so that a recipient or token needing more than about 200k gas fails, which burns the leaf without paying (see `QUESTIONS.md` Q1).
+- Payout gas is signed. Every withdrawal signs `minPayoutGas` (between `PAYOUT_GAS_FLOOR` = 200,000 and `MAX_PAYOUT_GAS` = 5,000,000). After the signature verifies, the Cell requires enough gas left to forward at least `minPayoutGas` to the payout call under the 63/64 rule, plus a fixed 100,000 overhead; otherwise the whole call reverts with `InsufficientGas` and nothing is consumed. A submitter can therefore not starve the payout below the signed value. If the signer sets `minPayoutGas` lower than the recipient or token really needs, the payout can still fail with the leaf consumed (test `test_Q1_underSpecifiedMinPayoutGasCanStillBeGriefed`). Smart-wallet recipients and gas-hungry tokens need a correspondingly higher signed value.
 
 ## Licence and credit
 
