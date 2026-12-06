@@ -1,0 +1,52 @@
+# Round 3 final run, part 4-recover-gas
+# branch round3 head 2e3cd0bcb2b69099a76caabb0ff060922d676876
+# submodule lib/forge-std foundry-rs/forge-std @ 620536fa5277db4e3fd46772d5cbc1ea0696fb43
+# submodule lib/hashsigs-solidity QuipNetwork/hashsigs-solidity @ 0b8a74bc63e727bc2fdbb492c94879a6b3b5f8b8
+# submodule lib/openzeppelin-contracts OpenZeppelin/openzeppelin-contracts @ c64a1edb67b6e3f4a15cca8909c9482ad33a02b0
+# date: 2026-12-06T16:19:17Z
+# forge forge Version: 1.7.1-dev
+# node_modules: npm ci --ignore-scripts from committed tools/package-lock.json (run below)
+# BASE_RPC_URL=https://base-rpc.publicnode.com TQV_E2E=true FOUNDRY_FFI=true
+$ (cd tools && npm ci --ignore-scripts)
+bun install v1.4.4 (38afee6c8)
+[0.33ms] migrated lockfile from package-lock.json
+
+Checked 19 installs across 17 packages (no changes) [1.00ms]
+$ (cd tools && npm ls --depth=0)
+error: Script not found "ls"
+$ forge clean
+$ forge test -vv --ffi --match-path 'test/{Recover,Gas}.t.sol'
+Compiling 44 files with Solc 0.8.35
+Solc 0.8.35 finished in 8.23s
+Compiler run successful!
+
+Ran 1 test for test/Recover.t.sol:RecoverTest
+[PASS] test_U11_recover() (gas: 8460996610)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 13.65s (13.65s CPU time)
+
+Ran 4 tests for test/Gas.t.sol:GasReport
+[PASS] test_gas_createCell() (gas: 94139541)
+Logs:
+  GAS | createCell | exec 206049 | calldata bytes 228 | calldata gas 2532
+
+[PASS] test_gas_recover() (gas: 6688955035)
+Logs:
+  GAS | recover | fresh Cell | exec 1784508 | calldata bytes 92004 | calldata gas 750336
+
+[PASS] test_gas_rotateKey() (gas: 494906029)
+Logs:
+  GAS | rotateKey leaf 2 | fresh Cell | exec 237580 | calldata bytes 3012 | calldata gas 40692
+
+[PASS] test_gas_withdrawFromSameState() (gas: 2347953157)
+Logs:
+  GAS | withdraw leaf 1 | A fresh Cell | exec 215000 | calldata bytes 2948 | calldata gas 39572
+  GAS | withdraw leaf 1 | B after one withdrawal | exec 178300 | calldata bytes 2948 | calldata gas 39536
+  GAS | withdraw leaf 128 | A fresh Cell | exec 270651 | calldata bytes 7012 | calldata gas 104368
+  GAS | withdraw leaf 128 | B after one withdrawal | exec 233951 | calldata bytes 7012 | calldata gas 104440
+  GAS | withdraw leaf 256 | A fresh Cell | exec 327059 | calldata bytes 11108 | calldata gas 169820
+  GAS | withdraw leaf 256 | B after one withdrawal | exec 307459 | calldata bytes 11108 | calldata gas 169760
+
+Suite result: ok. 4 passed; 0 failed; 0 skipped; finished in 13.67s (13.67s CPU time)
+
+Ran 2 test suites in 13.68s (27.32s CPU time): 5 tests passed, 0 failed, 0 skipped (5 total tests)
+exit 0 secs 23

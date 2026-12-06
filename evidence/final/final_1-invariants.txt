@@ -1,0 +1,56 @@
+# Round 3 final run, part 1-invariants
+# branch round3 head 2e3cd0bcb2b69099a76caabb0ff060922d676876
+# submodule lib/forge-std foundry-rs/forge-std @ 620536fa5277db4e3fd46772d5cbc1ea0696fb43
+# submodule lib/hashsigs-solidity QuipNetwork/hashsigs-solidity @ 0b8a74bc63e727bc2fdbb492c94879a6b3b5f8b8
+# submodule lib/openzeppelin-contracts OpenZeppelin/openzeppelin-contracts @ c64a1edb67b6e3f4a15cca8909c9482ad33a02b0
+# date: 2026-12-06T16:07:35Z
+# forge forge Version: 1.7.1-dev
+# node_modules: npm ci --ignore-scripts from committed tools/package-lock.json (run below)
+# BASE_RPC_URL=https://base-rpc.publicnode.com TQV_E2E=true FOUNDRY_FFI=true
+$ (cd tools && npm ci --ignore-scripts)
+
+added 19 packages, and audited 20 packages in 2s
+
+13 packages are looking for funding
+  run `npm fund` for details
+
+2 vulnerabilities (1 moderate, 1 high)
+
+To address all issues, run:
+  npm audit fix --force
+
+Run `npm audit` for details.
+$ (cd tools && npm ls --depth=0)
+tqv-tools@0.1.0 /tmp/fin/tools
+├── @noble/hashes@1.8.0
+├── @quip.network/hashsigs-wasm@0.2.1
+├── @scure/bip39@1.5.4
+└── viem@2.21.0
+
+$ forge clean
+$ forge test -vv --ffi --match-path 'test/Invariants.t.sol'
+Compiling 43 files with Solc 0.8.35
+Solc 0.8.35 finished in 8.80s
+Compiler run successful!
+
+Ran 1 test for test/Invariants.t.sol:CellInvariantTest
+[PASS] invariant_U19() (runs: 256, calls: 12800, reverts: 0)
+
+╭-------------+------------+-------+---------+----------╮
+| Contract    | Selector   | Calls | Reverts | Discards |
++=======================================================+
+| CellHandler | junk       | 2568  | 0       | 0        |
+|-------------+------------+-------+---------+----------|
+| CellHandler | recover    | 2491  | 0       | 0        |
+|-------------+------------+-------+---------+----------|
+| CellHandler | rotate     | 2547  | 0       | 0        |
+|-------------+------------+-------+---------+----------|
+| CellHandler | rotateBack | 2639  | 0       | 0        |
+|-------------+------------+-------+---------+----------|
+| CellHandler | withdraw   | 2555  | 0       | 0        |
+╰-------------+------------+-------+---------+----------╯
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 357.37s (310.50s CPU time)
+
+Ran 1 test suite in 357.37s (357.37s CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)
+exit 0 secs 367
