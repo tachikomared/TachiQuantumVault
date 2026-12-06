@@ -1,0 +1,25 @@
+# C1 positive case: tools/e2e-fork.mjs against a local anvil fork of Base
+# script = round3-wip 9728888bddfff2af491b6082ed54b91c256c7a2b tools/e2e-fork.mjs, on round3 d82a2f2 tree, 2026-12-06T05:08:00Z
+anvil Version: 1.7.1-dev
+Commit SHA: 4072e48705af9d93e3c0f6e29e93b5e9a40caed8
+$ anvil --fork-url https://base-rpc.publicnode.com --port 8545 --silent &
+anvil ready after 2s
+$ node tools/e2e-fork.mjs
+node identifies as "anvil/v1.7.1"
+OK fork verifier codehash pinned {"verifier":"0xF2f9E6D692da41b089c3c261c41509669eEc5567"}
+OK factory deployed on fork {"factory":"0x678b2b94298adff3f43b961d06e76e39f4495db3","impl":"0x05F3f9DCbB86EBE7983CdF476cDD5c0F1064694B"}
+OK derived seeds (derivation v2, refs only) {"s0":"0:0:4","s1":"0:1:4","s2":"0:2:4","l0":"1:0:0","l1":"1:1:0"}
+OK stateless half independent of budget {"equal":true}
+OK create (pre-funded predicted address) {"cell":"0xA075b16bcdC05997f77229c8faAeCc67497B8a93","commitment":"0x9f71fe956a92e3529dcf0f2ccffb1286ca7f7cb5467ddb61e6d61f5be030479a","balance":"1000000000000000000"}
+OK withdraw 0.25 ETH, bundle (s0,l0) leaf 1 {"leaf":1,"localVerify":true,"gasUsed":"305296","nonce":"1"}
+OK replay of the same signature rejected {"error":"The contract function \"withdraw\" reverted."}
+OK rotate to mixed bundle (stateful idx 1, stateless idx 0) {"commitment":"0x38b4551e4980ab492922004f736efcc8e1191152732ecd9a5e41d347e8d6a259","epoch":"2"}
+OK withdraw 0.1 ETH, mixed bundle (s1,l0) leaf 1 {"leaf":1,"localVerify":true,"gasUsed":"260360","nonce":"3"}
+OK recover to (stateful idx 2, stateless idx 1) via wasm stateless sig of grafted bundle {"gasUsed":"2538394","envelopeBytes":91680}
+OK withdraw 0.05 ETH, bundle (s2,l1) leaf 1 {"leaf":1,"localVerify":true,"gasUsed":"260312","nonce":"5"}
+OK rebuild from (0:epoch-1:B, 1:recoveryCount:0) matches state() {"epoch":"3","recoveryCount":"1","nonce":"5","match":true}
+E2E PASS
+e2e-exit 0
+$ (negative control) RPC=https://base-rpc.publicnode.com node tools/e2e-fork.mjs
+REFUSED: node at https://base-rpc.publicnode.com does not identify as anvil (web3_clientVersion = "reth/v2.5.2-9e380dd/x86_64-unknown-linux-gnu/base/v1.5.6")
+e2e-exit 2
