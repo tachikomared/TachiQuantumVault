@@ -1,0 +1,17 @@
+# D2b: test/Sibling.t.sol on round3 231188c835f654d5e1573b8c0e5ffb48c3368694 + test/Sibling.t.sol (= round3-wip-d2b 31a941c)
+# date: 2026-12-06T15:24:30Z
+# forge Version: 1.7.1-dev
+# Commit SHA: 4072e48705af9d93e3c0f6e29e93b5e9a40caed8
+$ forge clean && forge test -vv --match-path test/Sibling.t.sol
+Compiling 43 files with Solc 0.8.35
+Solc 0.8.35 finished in 6.19s
+Compiler run successful!
+
+Ran 3 tests for test/Sibling.t.sol:SiblingPinTest
+[PASS] test_A2_constructorAcceptsPinnedSibling() (gas: 1662130)
+[PASS] test_A2_constructorRejectsMissingSibling() (gas: 159009)
+[PASS] test_A2_constructorRejectsWrongSiblingCode() (gas: 159399)
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 1.37ms (511.88µs CPU time)
+
+Ran 1 test suite in 24.33ms (1.37ms CPU time): 3 tests passed, 0 failed, 0 skipped (3 total tests)
+exit 0
