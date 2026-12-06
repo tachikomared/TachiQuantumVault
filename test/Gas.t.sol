@@ -121,7 +121,8 @@ contract GasReport is Base {
         uint256 used = _measure(address(c), data, address(0));
         _log("rotateKey leaf 2 | fresh Cell", used, data);
         assertEq(data.length, 3012);
-        assertLt(used, 220_000, "rotateKey bound");
+        // Bound raised in round 3: A1 adds one fresh seedSeen SSTORE (~22.1k) to rotateKey.
+        assertLt(used, 260_000, "rotateKey bound");
     }
 
     function test_gas_recover() public {
