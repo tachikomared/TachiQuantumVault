@@ -1,0 +1,35 @@
+# Round 3 D3: E2E raw log
+# branch round3 head 8f057ba69ffe85569f9ad6f94d2dfc1fc1e8e439
+# submodule lib/forge-std foundry-rs/forge-std @ 620536fa5277db4e3fd46772d5cbc1ea0696fb43
+# submodule lib/hashsigs-solidity QuipNetwork/hashsigs-solidity @ 0b8a74bc63e727bc2fdbb492c94879a6b3b5f8b8
+# submodule lib/openzeppelin-contracts OpenZeppelin/openzeppelin-contracts @ c64a1edb67b6e3f4a15cca8909c9482ad33a02b0
+# date: 2026-12-06T15:33:32Z
+# forge Version: 1.7.1-dev
+# Commit SHA: 4072e48705af9d93e3c0f6e29e93b5e9a40caed8
+# node_modules: npm ci --ignore-scripts from committed tools/package-lock.json
+$ (cd tools && npm ci --ignore-scripts)
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+$ (cd tools && npm ls --depth=0)
+tqv-tools@0.1.0 /tmp/r3/tools
+├── @noble/hashes@1.8.0
+├── @quip.network/hashsigs-wasm@0.2.1
+├── @scure/bip39@1.5.4
+└── viem@2.21.0
+
+# BASE_RPC_URL=https://base-rpc.publicnode.com TQV_E2E=true
+$ forge clean && forge test -vv --ffi --match-path test/E2EWasm.t.sol
+Compiling 27 files with Solc 0.8.35
+Solc 0.8.35 finished in 2.67s
+Compiler run successful!
+
+Ran 1 test for test/E2EWasm.t.sol:E2EWasmForkTest
+[PASS] test_E2E_wasmKeysAndSignaturesAgainstRealCell() (gas: 5241759)
+Logs:
+  E2E wasm: create, 3 withdrawals, rotate (mixed idx), recover, rebuild all OK; cell 0x66A37D84252e32D9092ba3353a9BB5B6A45D1906
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 12.39s (12.39s CPU time)
+
+Ran 1 test suite in 12.40s (12.39s CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)
+exit 0
