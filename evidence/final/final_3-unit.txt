@@ -1,53 +1,53 @@
-# Round 3 final run, part 3-unit
-# branch round3 head 2e3cd0bcb2b69099a76caabb0ff060922d676876
+# Round 4 final run, part 3-unit
+# branch round4 head 783e3a798cd7631b15fee21edbabed72d1cdce18
 # submodule lib/forge-std foundry-rs/forge-std @ 620536fa5277db4e3fd46772d5cbc1ea0696fb43
 # submodule lib/hashsigs-solidity QuipNetwork/hashsigs-solidity @ 0b8a74bc63e727bc2fdbb492c94879a6b3b5f8b8
 # submodule lib/openzeppelin-contracts OpenZeppelin/openzeppelin-contracts @ c64a1edb67b6e3f4a15cca8909c9482ad33a02b0
-# date: 2026-12-06T16:18:35Z
+# date: 2026-12-06T16:53:07Z
 # forge forge Version: 1.7.1-dev
 # node_modules: npm ci --ignore-scripts from committed tools/package-lock.json (run below)
-# BASE_RPC_URL=https://base-rpc.publicnode.com TQV_E2E=true FOUNDRY_FFI=true
+# BASE_RPC_URL=https://base-rpc.publicnode.com TQV_E2E=true FOUNDRY_FFI=true TQV_INV_STATS=unset
 $ (cd tools && npm ci --ignore-scripts)
 bun install v1.4.4 (38afee6c8)
-[12.38ms] migrated lockfile from package-lock.json
+[0.33ms] migrated lockfile from package-lock.json
 
-1 package installed [59.00ms]
+Checked 19 installs across 17 packages (no changes) [1.00ms]
 $ (cd tools && npm ls --depth=0)
 error: Script not found "ls"
 $ forge clean
 $ forge test -vv --ffi --match-path 'test/{Binding,PayoutGas,SeedRegistry,Sibling,Verifier,WorstCasePayout}.t.sol'
 Compiling 48 files with Solc 0.8.35
-Solc 0.8.35 finished in 13.47s
+Solc 0.8.35 finished in 13.75s
 Compiler run successful!
 
 Ran 3 tests for test/Sibling.t.sol:SiblingPinTest
 [PASS] test_A2_constructorAcceptsPinnedSibling() (gas: 1662130)
 [PASS] test_A2_constructorRejectsMissingSibling() (gas: 159009)
 [PASS] test_A2_constructorRejectsWrongSiblingCode() (gas: 159399)
-Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 935.94µs (413.96µs CPU time)
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 927.76µs (376.71µs CPU time)
 
 Ran 3 tests for test/Verifier.t.sol:VerifierFactsTest
 [PASS] test_fact_commitmentFormulaMatchesFixture() (gas: 1041947)
 [PASS] test_fact_verifierIsStatelessAndBindsCommitment() (gas: 1163251)
 [PASS] test_fact_wasmStatelessEnvelopeVerifiesInSolidity() (gas: 2821121)
-Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 10.36ms (9.91ms CPU time)
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 23.44ms (22.97ms CPU time)
 
 Ran 2 tests for test/WorstCasePayout.t.sol:WorstCasePayoutTest
-[PASS] test_B4_worstCase_leaf1_firstBitOfWord0() (gas: 218951334)
+[PASS] test_B4_worstCase_leaf1_firstBitOfWord0() (gas: 223733762)
 Logs:
-  burner, leaf 1 | min accepted gas limit  511982
+  burner, leaf 1 | min accepted gas limit  522954
      sweep gMin-3000..gMin+3000 step 37: completed / reverted-with-nothing-consumed 81 82
-  new account, leaf 1 | min accepted gas limit  484428
+  new account, leaf 1 | min accepted gas limit  492555
      sweep gMin-3000..gMin+3000 step 37: completed / reverted-with-nothing-consumed 81 82
 
-[PASS] test_B4_worstCase_leaf256_firstBitOfWord1() (gas: 666119704)
+[PASS] test_B4_worstCase_leaf256_firstBitOfWord1() (gas: 669731814)
 Logs:
-  burner, leaf 256 | min accepted gas limit  627824
+  burner, leaf 256 | min accepted gas limit  636764
      sweep gMin-3000..gMin+3000 step 37: completed / reverted-with-nothing-consumed 81 82
-  new account, leaf 256 | min accepted gas limit  600269
+  new account, leaf 256 | min accepted gas limit  606365
      sweep gMin-3000..gMin+3000 step 37: completed / reverted-with-nothing-consumed 81 82
 
-Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 2.32s (2.32s CPU time)
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 1.69s (1.69s CPU time)
 
 Ran 5 tests for test/PayoutGas.t.sol:PayoutGasTest
 [PASS] test_Q1_floorBoundaryEoa() (gas: 19193831)
@@ -64,18 +64,18 @@ Logs:
   min gas limit / gas seen by payout / slack: 653611 428497 68497
 
 [PASS] test_Q1_underSpecifiedMinPayoutGasCanStillBeGriefed() (gas: 25827285)
-Suite result: ok. 5 passed; 0 failed; 0 skipped; finished in 798.02ms (774.03ms CPU time)
+Suite result: ok. 5 passed; 0 failed; 0 skipped; finished in 796.84ms (782.87ms CPU time)
 
 Ran 4 tests for test/Binding.t.sol:BindingTest
-[PASS] testFuzz_B2_noUnsignedCallChangesState(address,uint8,bytes32,uint32,uint256) (runs: 1000, μ: 539735, ~: 540099)
-[PASS] testFuzz_B2_sameSignedActionSameResultFromAnySender(address,address) (runs: 1000, μ: 1329622, ~: 1330095)
+[PASS] testFuzz_B2_noUnsignedCallChangesState(address,uint8,bytes32,uint32,uint256) (runs: 1000, μ: 540055, ~: 540272)
+[PASS] testFuzz_B2_sameSignedActionSameResultFromAnySender(address,address) (runs: 1000, μ: 1329625, ~: 1330095)
 [PASS] test_B2_digestsMatchLiteralTypehashStrings() (gas: 483715)
 [PASS] test_B2_signatureForNonceNFailsAfterAnotherActionInSameEpoch() (gas: 43161882)
-Suite result: ok. 4 passed; 0 failed; 0 skipped; finished in 5.26s (5.21s CPU time)
+Suite result: ok. 4 passed; 0 failed; 0 skipped; finished in 6.34s (6.29s CPU time)
 
 Ran 1 test for test/SeedRegistry.t.sol:SeedRegistryTest
 [PASS] test_A1_sameSeedAtBudgets16And32_rotateRecoverCrossRoleAndAfterRecovery() (gas: 14012615510)
-Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 15.33s (15.33s CPU time)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 15.45s (15.45s CPU time)
 
-Ran 6 test suites in 18.47s (23.73s CPU time): 18 tests passed, 0 failed, 0 skipped (18 total tests)
+Ran 6 test suites in 17.97s (24.29s CPU time): 18 tests passed, 0 failed, 0 skipped (18 total tests)
 exit 0 secs 32

@@ -1,15 +1,15 @@
-# Round 3 final run, part 5-fork-e2e
-# branch round3 head 2e3cd0bcb2b69099a76caabb0ff060922d676876
+# Round 4 final run, part 5-fork-e2e
+# branch round4 head 783e3a798cd7631b15fee21edbabed72d1cdce18
 # submodule lib/forge-std foundry-rs/forge-std @ 620536fa5277db4e3fd46772d5cbc1ea0696fb43
 # submodule lib/hashsigs-solidity QuipNetwork/hashsigs-solidity @ 0b8a74bc63e727bc2fdbb492c94879a6b3b5f8b8
 # submodule lib/openzeppelin-contracts OpenZeppelin/openzeppelin-contracts @ c64a1edb67b6e3f4a15cca8909c9482ad33a02b0
-# date: 2026-12-06T16:19:47Z
+# date: 2026-12-06T16:54:02Z
 # forge forge Version: 1.7.1-dev
 # node_modules: npm ci --ignore-scripts from committed tools/package-lock.json (run below)
-# BASE_RPC_URL=https://base-rpc.publicnode.com TQV_E2E=true FOUNDRY_FFI=true
+# BASE_RPC_URL=https://base-rpc.publicnode.com TQV_E2E=true FOUNDRY_FFI=true TQV_INV_STATS=unset
 $ (cd tools && npm ci --ignore-scripts)
 bun install v1.4.4 (38afee6c8)
-[0.33ms] migrated lockfile from package-lock.json
+[0.34ms] migrated lockfile from package-lock.json
 
 Checked 19 installs across 17 packages (no changes) [1.00ms]
 $ (cd tools && npm ls --depth=0)
@@ -17,20 +17,20 @@ error: Script not found "ls"
 $ forge clean
 $ forge test -vv --ffi --match-path 'test/{Fork,E2EWasm}.t.sol'
 Compiling 44 files with Solc 0.8.35
-Solc 0.8.35 finished in 8.16s
+Solc 0.8.35 finished in 8.02s
 Compiler run successful!
 
 Ran 2 tests for test/Fork.t.sol:ForkTest
 [PASS] test_F1_verifierAndSiblingPinnedOnBase() (gas: 12709)
-[PASS] test_F2_fullFlowOnBaseFork() (gas: 9867224451)
-Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 16.67s (16.67s CPU time)
+[PASS] test_F2_fullFlowOnBaseFork() (gas: 6742784744)
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 13.08s (13.08s CPU time)
 
 Ran 1 test for test/E2EWasm.t.sol:E2EWasmForkTest
-[PASS] test_E2E_wasmKeysAndSignaturesAgainstRealCell() (gas: 5241618)
+[PASS] test_E2E_wasmKeysAndSignaturesAgainstRealCell() (gas: 5241735)
 Logs:
   E2E wasm: create, 3 withdrawals, rotate (mixed idx), recover, rebuild all OK; cell 0x66A37D84252e32D9092ba3353a9BB5B6A45D1906
 
-Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 17.33s (17.33s CPU time)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 16.07s (16.07s CPU time)
 
-Ran 2 test suites in 17.33s (34.00s CPU time): 3 tests passed, 0 failed, 0 skipped (3 total tests)
-exit 0 secs 26
+Ran 2 test suites in 16.07s (29.14s CPU time): 3 tests passed, 0 failed, 0 skipped (3 total tests)
+exit 0 secs 25

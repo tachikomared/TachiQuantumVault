@@ -100,4 +100,4 @@ Aderyn not run (owner Q8: optional).
 
 - Docs: README.md and THREAT_MODEL.md updated (D5); SPEC.md v0.2 in the repo (A0).
 - Slither: all 9 findings accepted as harmless by the owner's review (2026-12-06), see Static analysis above.
-- Final run: all 12 suites, 51 tests, 51 passed, in 5 parts on 2e3cd0b, node_modules via npm ci from the lockfile (evidence/final/README.md). Contracts have not changed since 42d5972.
+- Final run (round 4): all 12 suites, 51 tests, 51 passed, in 5 parts on 783e3a7, node_modules via npm ci from the lockfile (evidence/final/README.md). Contracts have not changed since 42d5972.
