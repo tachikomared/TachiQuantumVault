@@ -10,7 +10,7 @@ A per-user vault ("Cell") on Base for ETH and ERC-20 tokens. Moving assets out o
 
 No owner, admin, pause, fee, upgrade path, `delegatecall`, `selfdestruct` or generic `execute`. No ECDSA key controls a Cell; anyone may submit a signed action and pay the gas.
 
-Specification: `SPEC.md` (in the parent `vault/` folder). Threat model: `THREAT_MODEL.md`. Build results, gas, deviations and unverified items: `REPORT.md`. Open questions: `QUESTIONS.md`.
+Specification: `SPEC.md` (v0.2). Threat model: `THREAT_MODEL.md`. Build results, gas, deviations and unverified items: `REPORT.md`. Open questions: `QUESTIONS.md`.
 
 ## Build and test
 

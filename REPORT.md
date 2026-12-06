@@ -94,8 +94,8 @@ Aderyn not run (owner Q8: optional).
 8. Tests etch production verifier bytecode read from Base (codehash asserted).
 9. Tooling: derivation v2 (own scheme, owner Q10) and secrets only via stdin or file.
 
-## Not done yet in round 3
+## Round 3 status
 
-- D5: README.md and THREAT_MODEL.md updates for minPayoutGas and the listed documentation points.
-- A0: SPEC.md v0.2 in the repo.
-- One run with all 12 suites after Sibling.t.sol was added.
+- Docs: README.md and THREAT_MODEL.md updated (D5); SPEC.md v0.2 in the repo (A0).
+- Slither: all 9 findings accepted as harmless by review.
+- Open: no single run yet with all 12 suites after Sibling.t.sol was added (the 11 suites ran in D1 on 7b21b8c, Sibling.t.sol ran alone on 231188c + test). Contracts have not changed since 42d5972.
