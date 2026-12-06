@@ -6,3 +6,4 @@ lcov.info
 broadcast/
 .env
 .env.*
+e2e-result.json

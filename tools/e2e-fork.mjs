@@ -13,6 +13,9 @@ const ZERO = "0x0000000000000000000000000000000000000000";
 const art = (n) => JSON.parse(fs.readFileSync(`out/${n}.sol/${n}.json`, "utf8"));
 const F = art("TachiQuantumVaultFactory"), C = art("TachiQuantumCell");
 const pub = createPublicClient({ transport: http(RPC) });
+// C1: refuse to run against anything but a local anvil node (never a live RPC).
+const clientVersion = await pub.request({ method: "web3_clientVersion" }).catch(() => "");
+if (!String(clientVersion).toLowerCase().startsWith("anvil/")) { console.log("REFUSED: node at " + RPC + " does not identify as anvil (web3_clientVersion = " + JSON.stringify(clientVersion) + ")"); process.exit(2); }
 const chainId = await pub.getChainId();
 const chain = { id: chainId, name: "base-fork", nativeCurrency: { name: "ETH", symbol: "ETH", decimals: 18 }, rpcUrls: { default: { http: [RPC] } } };
 const [from] = await pub.request({ method: "eth_accounts" });
@@ -64,7 +67,7 @@ if ((await read(cell, "commitment")) !== k0.commitment) fail("cell commitment !=
 step("create (pre-funded predicted address)", { cell, commitment: k0.commitment, balance: await pub.getBalance({ address: cell }) });
 
 const recipient = getAddress("0x" + keccak256(toHex("tqv e2e recipient " + Date.now())).slice(26));
-if ((await pub.getBytecode({ address: recipient })) ?? "0x" !== "0x") fail("recipient has code");
+if (((await pub.getBytecode({ address: recipient })) ?? "0x") !== "0x") fail("recipient has code");
 const now = (await pub.getBlock()).timestamp;
 const dl = now + 3600n;
 

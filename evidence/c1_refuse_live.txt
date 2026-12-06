@@ -1,0 +1,2 @@
+REFUSED: node at https://base-rpc.publicnode.com does not identify as anvil (web3_clientVersion = "reth/v2.5.2-9e380dd/x86_64-unknown-linux-gnu/base/v1.5.6")
+exit 2
