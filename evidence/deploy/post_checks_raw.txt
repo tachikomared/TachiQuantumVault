@@ -1,0 +1,22 @@
+# B5 post-deploy checks, Base 8453, read-only (eth_call / eth_getCode)
+# branch tags/v0.2.0-rc1 head 8d48298d83876e7eae524d0dbcf99022f80daa28
+# submodule lib/forge-std foundry-rs/forge-std @ 620536fa5277db4e3fd46772d5cbc1ea0696fb43
+# submodule lib/hashsigs-solidity QuipNetwork/hashsigs-solidity @ 0b8a74bc63e727bc2fdbb492c94879a6b3b5f8b8
+# submodule lib/openzeppelin-contracts OpenZeppelin/openzeppelin-contracts @ c64a1edb67b6e3f4a15cca8909c9482ad33a02b0
+# date: 2026-12-07T00:35:50Z
+factory.implementation() = 0x55d39a40571A260517049BFcBC6D9d3c45389009
+implementation code size = 7764 bytes
+factory onchain codehash = 0x3a97a108e83517bc305303d106f91cf936b6a4dc2fdeae474faf3c58d876574c
+impl    onchain codehash = 0xeddf7216d4f4794b3105a2c6db572bada684fb5d7ae1ea1c61cddfd945febc9a
+# expected from local build of v0.2.0-rc1, immutables filled:
+TachiQuantumVaultFactory immutable implementation (id 51764) = 0x55d39a40571A260517049BFcBC6D9d3c45389009 at offsets 209,314,851,1035
+TachiQuantumVaultFactory at 0x5710765C207f1268298A5A71D1CC7E4b07ec8cD4 expected runtime codehash 0x3a97a108e83517bc305303d106f91cf936b6a4dc2fdeae474faf3c58d876574c (1432 bytes)
+TachiQuantumCell immutable VERIFIER (id 50540) = 0xF2f9E6D692da41b089c3c261c41509669eEc5567 at offsets 1797,4838,7025
+TachiQuantumCell immutable FACTORY (id 50543) = 0x5710765C207f1268298A5A71D1CC7E4b07ec8cD4 at offsets 2648,3949
+TachiQuantumCell at 0x55d39a40571A260517049BFcBC6D9d3c45389009 expected runtime codehash 0xeddf7216d4f4794b3105a2c6db572bada684fb5d7ae1ea1c61cddfd945febc9a (7764 bytes)
+impl.VERIFIER() = 0xF2f9E6D692da41b089c3c261c41509669eEc5567
+impl.FACTORY() = 0x5710765C207f1268298A5A71D1CC7E4b07ec8cD4
+impl.SIBLING() = 0xe52707C5D76E2F7c3314cF3dcc340eB9BbAE3864
+# initialize on implementation (eth_call, from zero address):
+Error: server returned an error response: error code 3: execution reverted, data: "0x32cc7236"
+NotFactory() selector = 0x32cc7236

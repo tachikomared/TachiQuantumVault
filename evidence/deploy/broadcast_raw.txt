@@ -1,0 +1,50 @@
+# B4 broadcast script/Deploy.s.sol on Base 8453 from tag v0.2.0-rc1
+# branch tags/v0.2.0-rc1 head 8d48298d83876e7eae524d0dbcf99022f80daa28
+# submodule lib/forge-std foundry-rs/forge-std @ 620536fa5277db4e3fd46772d5cbc1ea0696fb43
+# submodule lib/hashsigs-solidity QuipNetwork/hashsigs-solidity @ 0b8a74bc63e727bc2fdbb492c94879a6b3b5f8b8
+# submodule lib/openzeppelin-contracts OpenZeppelin/openzeppelin-contracts @ c64a1edb67b6e3f4a15cca8909c9482ad33a02b0
+# date: 2026-12-07T00:32:20Z
+# forge forge Version: 1.7.1-dev
+# sender 0x0059C6474D9A8F476a2F980dA09Fa5DED8979773, funding tx 0x1964c01ce94ebab1fb325d921145639266849758954a74e24e2ac41996995383
+Compiling 2 files with Solc 0.8.35
+Solc 0.8.35 finished in 1.34s
+Compiler run successful!
+Script ran successfully.
+
+== Return ==
+factory: contract TachiQuantumVaultFactory 0x5710765C207f1268298A5A71D1CC7E4b07ec8cD4
+
+== Logs ==
+  factory 0x5710765C207f1268298A5A71D1CC7E4b07ec8cD4
+  implementation 0x55d39a40571A260517049BFcBC6D9d3c45389009
+
+## Setting up 1 EVM.
+
+==========================
+
+Chain 8453
+
+Estimated gas price: 0.010560937 gwei
+
+Estimated total gas used for script: 2760633
+
+Estimated amount required: 0.000029154871193121 ETH
+
+==========================
+Warning: HTTP error 403 with body: {"jsonrpc":"2.0","error":{"code":-32602,"message":"Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"},"id":2}
+
+
+HTTP diagnostics:
+cf-ray: a65f6edfd9e28639-PDX
+server: cloudflare (2 tries remaining)
+
+
+==========================
+
+ONCHAIN EXECUTION COMPLETE & SUCCESSFUL.
+
+Transactions saved to: /tmp/rel/broadcast/Deploy.s.sol/8453/run-latest.json
+
+Sensitive values saved to: /tmp/rel/cache/Deploy.s.sol/8453/run-latest.json
+
+exit 0

@@ -6,11 +6,20 @@ smolemaru and Tachi, an on-chain developer agent powered by Bankr LLM.
 
 Status: Research release v0.2, experimental and unaudited.
 
-> **EXPERIMENTAL, UNAUDITED.** The specification and code went through four rounds of specification-based review by the owner; there has been no external audit. Do not put assets you cannot afford to lose into it. It is not deployed to any mainnet.
+> **EXPERIMENTAL, UNAUDITED.** The specification and code went through four rounds of specification-based review by the owner; there has been no external audit. Do not put assets you cannot afford to lose into it. The factory is deployed on Base mainnet (8453); see [DEPLOYMENTS.md](DEPLOYMENTS.md). The deployment does not change the audit status.
 
 ## Abstract
 
 Assets on EVM chains are controlled by secp256k1 keys, which a sufficiently large quantum computer could recover from public data, and protocol-level migration is still years away. We present TachiQuantumVault, one of the first post-quantum-authorized vaults for ETH and ERC-20 assets on Base. Every state change of a per-user vault (withdrawal, key rotation, recovery) is authorized only by a SHRINCS hash-based signature, verified on-chain by Quip Network's deployed, independently audited verifier. No ECDSA key holds authority and the transaction sender is irrelevant. Because that verifier is stateless, the vault supplies the missing safety logic: domain-separated digests bound to chain, contract, key commitment, epoch and nonce; a one-time-leaf bitmap; a seed registry that rejects any previously installed seed in either role, including the same seed under a different signature budget; a signed minimum payout gas; and payouts that never revert once a signature is consumed. Keys derive from a BIP-39 phrase through a single HKDF bound to chain, factory, role, index and budget, so the phrase plus on-chain state rebuilds the current key. The system has no owner, upgrade path, pause or fee. We report 51 tests in 12 suites, including a 12,800-call invariant campaign and fork tests against the live verifier. Withdrawals cost 215k to 327k execution gas with 2.9 to 11 KB signatures; recovery costs about 1.78M gas with a 92 KB signature. The vault protects against a compromised account key, not against a compromised chain, sequencer or bridge. Code, specification and evidence are released under AGPL-3.0 for public review.
+
+## Deployment status
+
+Base mainnet (chain 8453), from tag `v0.2.0-rc1` (`8d48298`), deployed 2026-12-07:
+
+- TachiQuantumVaultFactory: `0x5710765C207f1268298A5A71D1CC7E4b07ec8cD4`
+- TachiQuantumCell implementation: `0x55d39a40571A260517049BFcBC6D9d3c45389009`
+
+Both have verified source on Basescan. Addresses, transaction hashes, codehashes and compiler settings are in [DEPLOYMENTS.md](DEPLOYMENTS.md); raw logs are in `evidence/deploy/`.
 
 ## Overview
 

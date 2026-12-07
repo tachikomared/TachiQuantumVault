@@ -1,0 +1,19 @@
+# B7 smoke test on Base 8453, factory 0x5710765C207f1268298A5A71D1CC7E4b07ec8cD4
+# branch tags/v0.2.0-rc1 head 8d48298d83876e7eae524d0dbcf99022f80daa28
+# submodule lib/forge-std foundry-rs/forge-std @ 620536fa5277db4e3fd46772d5cbc1ea0696fb43
+# submodule lib/hashsigs-solidity QuipNetwork/hashsigs-solidity @ 0b8a74bc63e727bc2fdbb492c94879a6b3b5f8b8
+# submodule lib/openzeppelin-contracts OpenZeppelin/openzeppelin-contracts @ c64a1edb67b6e3f4a15cca8909c9482ad33a02b0
+# date: 2026-12-07T00:34:58Z
+# node_modules: npm ci --ignore-scripts from tools/package-lock.json
+# one-time BIP-39 phrase, not printed; keys from tools/sign.mjs (derivation v2), secrets on stdin
+# (an earlier attempt at 00:34:42Z stopped before any transaction: empty phrase file, rejected by sign.mjs)
+key derived (refs 0:0:4, 1:0:0) {"commitment":"0xa0bd472fdf1a720025837bcca69a0be39615d92be8b16041d816f11c747574f8","cell":"0x7EdF81Aee82C88977C48bCe77109C172C7890322"}
+tx1 createCell {"tx":"0x70a01b544d23e85a5a36d098e19af68451fc093f81eef768f85528799a33e0db","block":"67066625","status":"success","gasUsed":"229197"}
+tx2 fund cell 0.00001 ETH {"tx":"0x968521499bc8de4d0f6893e682fcd0021797bd010a86f5fdd0d9d7a3229428fc","block":"67066634","status":"success","gasUsed":"23724"}
+cell balance {"wei":"10000000000000"}
+leaf reserved before signing {"commitment":"0xa0bd472fdf1a720025837bcca69a0be39615d92be8b16041d816f11c747574f8","epoch":1,"leaf":1}
+tx3 withdraw 0.00001 ETH back, leaf 1 {"tx":"0x91a6a54e3b9278e115a9a50f6007d80a41258affc4f09b1d7384600b8a7a63b6","block":"67066644","status":"success","gasUsed":"277772"}
+cell events ["0x48f301e8413a90b279474f5c5249d325a2bb5466e56470bf9f06d6d08c1a3064"]
+after {"cellBalance":"0","nonce":"1"}
+SMOKE PASS
+exit 0

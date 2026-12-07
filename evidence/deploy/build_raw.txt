@@ -1,0 +1,22 @@
+# B1 production build from tag v0.2.0-rc1
+# branch tags/v0.2.0-rc1 head 8d48298d83876e7eae524d0dbcf99022f80daa28
+# submodule lib/forge-std foundry-rs/forge-std @ 620536fa5277db4e3fd46772d5cbc1ea0696fb43
+# submodule lib/hashsigs-solidity QuipNetwork/hashsigs-solidity @ 0b8a74bc63e727bc2fdbb492c94879a6b3b5f8b8
+# submodule lib/openzeppelin-contracts OpenZeppelin/openzeppelin-contracts @ c64a1edb67b6e3f4a15cca8909c9482ad33a02b0
+# date: 2026-12-07T00:15:15Z
+# forge 1.7.1-dev commit 4072e48705af9d93e3c0f6e29e93b5e9a40caed8
+# profile.default: solc 0.8.35, evm cancun, via_ir true, optimizer true, optimizer_runs 10000, bytecode_hash none, cbor_metadata false
+$ forge clean && forge build --skip test --skip script
+Compiling 43 files with Solc 0.8.35
+Solc 0.8.35 finished in 4.63s
+Compiler run successful!
+$ forge build --sizes --skip test --skip script
+| Contract                            | Runtime Size (B) | Initcode Size (B) | Runtime Margin (B) | Initcode Margin (B) |
+| TachiQuantumCell                    | 7,764            | 8,309             | 16,812             | 40,843              |
+| TachiQuantumVaultFactory            | 1,432            | 9,965             | 23,144             | 39,187              |
+TachiQuantumCell solc=0.8.35+commit.47b9dedd initcode_keccak=0x1ddb797e8ad55b480b6ebfded5a466bf6fa228197bc486f5ec4a580168a89e91 runtime_template_keccak=0x6af1ed999a2e5e24ed4cbc455c2729ac2d4da6059a2729f9d9a215b024171caf
+TachiQuantumVaultFactory solc=0.8.35+commit.47b9dedd initcode_keccak=0x624364b38ba2e8d9c27fa1c76a6b8c57b977c45f03b4d8b62dc0cbc1eb0ecf23 runtime_template_keccak=0xbb1d39b19af1602a6b22d5ff0eb2202a7baa9597394de49531b5ed4c89890484
+# runtime codehash with immutables filled in, for deployer 0x654E2E9237e9122C231f602A67B440CF4842c6c7 nonce 0:
+error: Module not found "/tmp/workspace_files_fill.mjs"
+TachiQuantumVaultFactory standard_input.json via solc 0.8.35 initcode 0x624364b38ba2e8d9c27fa1c76a6b8c57b977c45f03b4d8b62dc0cbc1eb0ecf23, forge 0x624364b38ba2e8d9c27fa1c76a6b8c57b977c45f03b4d8b62dc0cbc1eb0ecf23: MATCH
+TachiQuantumCell standard_input.json via solc 0.8.35 initcode 0x1ddb797e8ad55b480b6ebfded5a466bf6fa228197bc486f5ec4a580168a89e91, forge 0x1ddb797e8ad55b480b6ebfded5a466bf6fa228197bc486f5ec4a580168a89e91: MATCH
