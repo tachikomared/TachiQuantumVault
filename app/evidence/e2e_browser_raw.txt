@@ -1,4 +1,4 @@
-anvil http://127.0.0.1:40479  factory 0x5fbdb2315678afecb367f032d93f642f64180aa3  impl 0xa16e02e87b7454126e5e10d957a927a7f5b5d2be
+anvil http://127.0.0.1:34571  factory 0x5fbdb2315678afecb367f032d93f642f64180aa3  impl 0xa16e02e87b7454126e5e10d957a927a7f5b5d2be
 PASS default header reads 'Base mainnet · chain 8453 · factory 0x5710…8cD4' ('Base mainnet · chain 8453 · factory 0x5710…8cD4 · RPC mainnet.base.org (offline: nothing sent yet)')
 PASS full factory address available on hover (title)
 PASS click on the factory shows the full address
@@ -8,13 +8,13 @@ PASS default Base config: phrase import + key + address 0x98161f789eA8b00b4b6fC8
      screenshot 01b-default-base-address-no-requests.png
 PASS only after pressing 'Go online' the page tried the default RPC; the test aborted it before it left (1 attempt(s) to mainnet.base.org)
 PASS header shows the developer override, chain 31337 and the local factory
-     keygen (budget 256, 2 wasm keygens) in browser: 684 ms in the signer (684 ms total); click-to-address 0.90s
+     keygen (budget 256, 2 wasm keygens) in browser: 634 ms in the signer (635 ms total); click-to-address 0.88s
 PASS address shown by the page 0x77e356556490b4520243c76811F833C41F81C874 == factory.predictCell(commitment) on anvil
 PASS override config: address derived with zero requests before 'Go online'
      screenshot 02-phrase-and-address.png
 PASS anvil account sent 1.0 ETH to 0x77e356556490b4520243c76811F833C41F81C874
-PASS gas wallet created 0x90f4898B6b049E290ebcacBe8227CEa6981c91e3
-PASS anvil account sent 0.05 ETH to 0x90f4898B6b049E290ebcacBe8227CEa6981c91e3
+PASS gas wallet created 0x9AC2138E07D9c05658F6c49e3BCeFA2A249e0bd9
+PASS anvil account sent 0.05 ETH to 0x9AC2138E07D9c05658F6c49e3BCeFA2A249e0bd9
 PASS page shows 1 ETH in the not-yet-created vault and 0.05 ETH in the gas wallet
      screenshot 03-funded.png
 PASS createCell sent by the gas wallet; state() epoch 1, nonce 0, budget 256

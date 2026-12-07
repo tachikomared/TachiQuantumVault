@@ -11,7 +11,8 @@ import { bip39Seed, bundleSeeds } from "../src/derive.js";
 import { makeSigner } from "../src/signer-core.js";
 import { createStore } from "../src/reservations.js";
 import { ZERO, withdrawDigest, decodeWithdrawReceipt, errorName } from "../src/abi.js";
-import { checkDeployment, readCell, nextLeaf, prepareWithdraw, signWithdraw, createCellTx, cellAddress } from "../src/vault.js";
+import { checkDeployment, readCell, nextLeaf, prepareWithdraw, signWithdraw, createCellTx, cellAddress, onchainMaxLeaf, onchainMaxLeafFast, onchainMaxLeafScan, usedLeafWordSlot } from "../src/vault.js";
+import { isRateLimit } from "../src/rpc.js";
 import { createGasWallet, sendWithGasWallet } from "../src/wallet.js";
 import { revertDataOf } from "../src/rpc.js";
 import { hexToBytes, bytesToHex } from "../src/bytes.js";
@@ -132,4 +133,60 @@ test("eth_estimateGas for a withdrawal stays well below the page's default limit
   const est = BigInt(await rpcCall(A.rpc, "eth_estimateGas", [{ from: gw.address, to: cell, data: s.tx.data }]));
   console.log(`# eth_estimateGas withdraw at leaf ${nl.leaf}: ${est}; page default gas limit ${s.tx.gas}`);
   assert.ok(est < BigInt(s.tx.gas));
+});
+
+
+// The used-leaf bitmap is read straight from storage (2 requests) instead of 256 isLeafUsed calls.
+// These tests pin that read to the deployed bytecode: bits written at the computed slots must be
+// exactly what the contract's own isLeafUsed reports, for several patterns and epochs.
+test("fast bitmap read equals the isLeafUsed scan on the deployed bytecode", async () => {
+  const target = D.impl; // same code and layout as every clone; its own storage is free to poke on anvil
+  const patterns = [[1n, []], [1n, [1]], [1n, [1, 2, 3]], [1n, [5, 77, 200, 255]], [1n, [256]], [1n, [1, 255, 256]], [7n, [9, 10, 128]]];
+  for (const [ep, leaves] of patterns) {
+    const w = [0n, 0n];
+    for (const l of leaves) w[l >> 8] |= 1n << BigInt(l & 0xff);
+    for (let i = 0; i < 2; i++) await rpcCall(A.rpc, "anvil_setStorageAt", [target, usedLeafWordSlot(ep, i), "0x" + w[i].toString(16).padStart(64, "0")]);
+    const fast = await onchainMaxLeafFast(rpc, target, ep, 256);
+    const slow = await onchainMaxLeafScan(rpc, target, ep, 256, { chunk: 64, pace: false });
+    assert.deepEqual(fast.used, leaves);
+    assert.deepEqual(slow.used, leaves);
+    assert.equal(fast.max, leaves.length ? leaves[leaves.length - 1] : 0);
+    assert.equal(slow.max, fast.max);
+    for (let i = 0; i < 2; i++) await rpcCall(A.rpc, "anvil_setStorageAt", [target, usedLeafWordSlot(ep, i), "0x" + "0".repeat(64)]);
+  }
+});
+
+test("fast read on the real cell matches the scan after real withdrawals", async () => {
+  const st = (await readCell(rpc, cell)).state;
+  const fast = await onchainMaxLeafFast(rpc, cell, st.epoch, st.maxSignatures);
+  const slow = await onchainMaxLeafScan(rpc, cell, st.epoch, st.maxSignatures, { chunk: 64, pace: false });
+  assert.deepEqual(fast, slow);
+  assert.ok(fast.max >= 1, "earlier tests withdrew at least once");
+});
+
+test("leaf read falls back to the scan when storage reads fail, and retries a rate-limited chunk", async () => {
+  let limited = 0, calls = 0;
+  const flaky = { ...rpc, batch: async (items) => {
+    if (items[0][0] === "eth_getStorageAt") return items.map(() => ({ ok: false, error: new Error("method not available") }));
+    calls++;
+    if (calls === 2 && limited++ === 0) return items.map(() => ({ ok: false, error: Object.assign(new Error("25/second request limit reached"), { code: -32016 }) }));
+    return rpc.batch(items);
+  } };
+  const st = (await readCell(rpc, cell)).state;
+  const want = await onchainMaxLeafScan(rpc, cell, st.epoch, st.maxSignatures, { chunk: 64, pace: false });
+  const got = await onchainMaxLeaf(flaky, cell, st.epoch, st.maxSignatures, { chunk: 64, pace: false });
+  assert.deepEqual(got, want);
+  assert.equal(limited, 1);
+  assert.equal(isRateLimit(new Error("25/second request limit reached")), true);
+  assert.equal(isRateLimit(new Error("execution reverted")), false);
+  assert.equal(isRateLimit(new Error("exceeds block gas limit")), false);
+});
+
+test("a storage read that disagrees with isLeafUsed is rejected", async () => {
+  const lying = { ...rpc, batch: async (items) => {
+    if (items[0][0] === "eth_getStorageAt") return items.map(() => ({ ok: true, result: "0x" + "0".repeat(64) }));
+    return rpc.batch(items);
+  } };
+  const st = (await readCell(rpc, cell)).state;
+  await assert.rejects(() => onchainMaxLeafFast(lying, cell, st.epoch, st.maxSignatures), /disagree/);
 });

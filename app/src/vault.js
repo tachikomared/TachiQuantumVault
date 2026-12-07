@@ -2,7 +2,9 @@
 // vault.js: the vault flow without any DOM: configuration, on-chain reads, next-leaf selection,
 // preparing and signing a withdrawal under the reservation rules, and building transactions.
 // Used by the page (ui.js) and by the Node tests against anvil.
+import { keccak256, encodeAbiParameters } from "viem";
 import { ABI, ERC20, ZERO, enc, dec, withdrawDigest, withdrawCalldata, createCellCalldata, decodeEnvelope } from "./abi.js";
+import { isRateLimit } from "./rpc.js";
 import { predictCell } from "./celladdr.js";
 import { chooseNextLeaf } from "./reservations.js";
 import { eqHex, isAddressLike } from "./bytes.js";
@@ -65,20 +67,65 @@ export async function tokenBalance(rpc, token, holder) {
   return dec("balanceOf", await rpc.call(token, enc("balanceOf", [holder], ERC20)), ERC20);
 }
 
-/** Highest leaf marked used on-chain in `epoch` (0 if none). Scans 1..maxSignatures with batched isLeafUsed. */
-export async function onchainMaxLeaf(rpc, cell, epoch, maxSignatures = 256, chunk = 32) {
+/** Storage slot of `_usedLeaf` in TachiQuantumCell (epoch => word => bits). Checked against the
+ *  deployed bytecode by test/anvil.test.mjs; the fast path below is also cross-checked on every read. */
+export const USED_LEAF_SLOT = 6n;
+export const usedLeafWordSlot = (epoch, word) => keccak256(encodeAbiParameters([{ type: "uint256" }, { type: "bytes32" }],
+  [BigInt(word), keccak256(encodeAbiParameters([{ type: "uint64" }, { type: "uint256" }], [BigInt(epoch), USED_LEAF_SLOT]))]));
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** Fast path: read the used-leaf bitmap words with eth_getStorageAt (2 requests instead of 256),
+ *  then confirm the answer with isLeafUsed on the leaves around the highest one. Throws on any doubt. */
+export async function onchainMaxLeafFast(rpc, cell, epoch, maxSignatures = 256) {
+  const words = Math.floor(maxSignatures / 256) + 1;
+  const res = await rpc.batch(Array.from({ length: words }, (_, w) => ["eth_getStorageAt", [cell, usedLeafWordSlot(epoch, w), "latest"]]));
+  const used = [];
+  res.forEach((r, w) => {
+    if (!r.ok) throw new Error("storage read failed: " + r.error.message);
+    if (typeof r.result !== "string" || !/^0x[0-9a-fA-F]{1,64}$/.test(r.result)) throw new Error("storage read returned an odd value");
+    const v = BigInt(r.result);
+    for (let bit = 0; bit < 256; bit++) {
+      const leaf = w * 256 + bit;
+      if (leaf >= 1 && leaf <= maxSignatures && ((v >> BigInt(bit)) & 1n) === 1n) used.push(leaf);
+    }
+  });
+  const max = used.length ? used[used.length - 1] : 0;
+  // Cross-check with the contract's own view: the highest leaf must read used, its neighbours as the bitmap says.
+  const probe = [...new Set([max, max + 1, 1, maxSignatures].filter((l) => l >= 1 && l <= maxSignatures))];
+  const chk = await rpc.batch(probe.map((l) => ["eth_call", [{ to: cell, data: enc("isLeafUsed", [BigInt(epoch), l]) }, "latest"]]));
+  chk.forEach((r, i) => {
+    if (!r.ok) throw new Error("isLeafUsed read failed: " + r.error.message);
+    if (dec("isLeafUsed", r.result) !== used.includes(probe[i])) throw new Error("bitmap and isLeafUsed disagree at leaf " + probe[i]);
+  });
+  return { max, used };
+}
+
+/** Slow path: ask isLeafUsed for every leaf, paced for public RPCs (about 16 requests a second),
+ *  retrying a chunk when the provider answers with a rate limit. */
+export async function onchainMaxLeafScan(rpc, cell, epoch, maxSignatures = 256, { chunk = 16, paceMs = 1100, pace = true } = {}) {
   let max = 0;
   const used = [];
   for (let start = 1; start <= maxSignatures; start += chunk) {
     const leaves = [];
     for (let l = start; l < start + chunk && l <= maxSignatures; l++) leaves.push(l);
-    const res = await rpc.batch(leaves.map((l) => ["eth_call", [{ to: cell, data: enc("isLeafUsed", [BigInt(epoch), l]) }, "latest"]]));
-    res.forEach((r, i) => {
-      if (!r.ok) throw new Error("isLeafUsed read failed: " + r.error.message);
-      if (dec("isLeafUsed", r.result)) { used.push(leaves[i]); max = Math.max(max, leaves[i]); }
-    });
+    let res;
+    for (let attempt = 0; ; attempt++) {
+      res = await rpc.batch(leaves.map((l) => ["eth_call", [{ to: cell, data: enc("isLeafUsed", [BigInt(epoch), l]) }, "latest"]]));
+      const bad = res.find((r) => !r.ok);
+      if (!bad) break;
+      if (attempt >= 4 || !isRateLimit(bad.error)) throw new Error("isLeafUsed read failed: " + bad.error.message);
+      await sleep(1500 * (attempt + 1));
+    }
+    res.forEach((r, i) => { if (dec("isLeafUsed", r.result)) { used.push(leaves[i]); max = Math.max(max, leaves[i]); } });
+    if (pace && start + chunk <= maxSignatures) await sleep(paceMs);
   }
   return { max, used };
+}
+
+/** Highest leaf marked used on-chain in `epoch` (0 if none), and the list of used leaves. */
+export async function onchainMaxLeaf(rpc, cell, epoch, maxSignatures = 256, scanOpts) {
+  try { return await onchainMaxLeafFast(rpc, cell, epoch, maxSignatures); }
+  catch { return await onchainMaxLeafScan(rpc, cell, epoch, maxSignatures, scanOpts); }
 }
 
 export const scopeOf = (cfg, cell, commitment, epoch) => ({ chainId: Number(cfg.chainId), factory: cfg.factory, cell, commitment, epoch: String(epoch) });

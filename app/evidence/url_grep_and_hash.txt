@@ -7,5 +7,5 @@
 # eval / new Function occurrences: 0
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src data:; connect-src http: https:; worker-src blob:; base-uri 'none'; form-action 'none'">
 # sha256 and size
-5ed4868696656baa54f9a64f4ecfe806404067d83b3b4cb0365a198b6c5b4b9f  dist/tachi-vault.html
-587094 bytes
+291f2a32be007a8a7e30acd533bbdd6d53017f97ae30dc9b9664101f4d94e301  dist/tachi-vault.html
+588622 bytes

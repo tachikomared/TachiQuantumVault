@@ -3,6 +3,13 @@
 // Only public data and already-signed transactions go through it. The phrase, seeds and keys never do.
 import { enc, dec, ABI, ERC20, decodeSymbol } from "./abi.js";
 
+/** True when an RPC error looks like a provider rate limit (HTTP 429, or a "limit" message). */
+export function isRateLimit(e) {
+  if (!e) return false;
+  if (e.code === 429 || e.code === -32005 || e.code === -32016) return true;
+  return /rate.?limit|request limit|too many requests/i.test(String(e.message || ""));
+}
+
 export class RpcError extends Error {
   constructor(message, code, data) { super(message); this.code = code; this.data = data; }
 }
@@ -27,7 +34,16 @@ export function makeRpc(url, { timeoutMs = 30000, fetchImpl } = {}) {
     if (j.error) throw new RpcError(j.error.message || "RPC error", j.error.code, j.error.data);
     return j.result;
   };
-  async function request(method, params = []) { return unwrap(await post({ jsonrpc: "2.0", id: ++id, method, params })); }
+  /** One request; a rate-limit answer from the provider is retried a few times with a pause. */
+  async function request(method, params = []) {
+    for (let attempt = 0; ; attempt++) {
+      try { return unwrap(await post({ jsonrpc: "2.0", id: ++id, method, params })); }
+      catch (e) {
+        if (attempt >= 3 || !isRateLimit(e)) throw e;
+        await new Promise((r) => setTimeout(r, 1200 * (attempt + 1)));
+      }
+    }
+  }
   /** Batch of [method, params]; falls back to sequential calls if the node refuses batches. Returns {ok, result|error}[]. */
   async function batch(calls) {
     const base = id;

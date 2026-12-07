@@ -2,33 +2,37 @@
 > tqv-offline-page@0.1.0 test
 > node --test --test-reporter=spec test/*.test.mjs
 
-# anvil http://127.0.0.1:41275, factory 0x5fbdb2315678afecb367f032d93f642f64180aa3, impl 0xa16e02e87b7454126e5e10d957a927a7f5b5d2be
+# anvil http://127.0.0.1:42133, factory 0x5fbdb2315678afecb367f032d93f642f64180aa3, impl 0xa16e02e87b7454126e5e10d957a927a7f5b5d2be
 # predicted Cell 0x77e356556490b4520243c76811F833C41F81C874
-✔ offline Cell address equals factory.predictCell for the real key and for random commitments (1354.085782ms)
+✔ offline Cell address equals factory.predictCell for the real key and for random commitments (1117.784062ms)
 # createCell gasUsed 229197
-# withdraw leaf 1: gas limit 1000000, gasUsed 305008, envelope 2784 bytes
-# withdraw leaf 2: gas limit 1000000, gasUsed 244029, envelope 2816 bytes
+# withdraw leaf 1: gas limit 1000000, gasUsed 304996, envelope 2784 bytes
+# withdraw leaf 2: gas limit 1000000, gasUsed 243969, envelope 2816 bytes
 # under-gassed (400k) withdraw at leaf 4: reverted (InsufficientGas)
-✔ fund before creation, create with the gas wallet, two withdrawals with reservations, refusals (2458.382837ms)
-# eth_estimateGas withdraw at leaf 5: 541887; page default gas limit 1000000
-✔ eth_estimateGas for a withdrawal stays well below the page's default limit (400.940057ms)
-# keygen (2 x wasm keygen, budget 256) in Node: 792 ms
-✔ derivation v2 matches every vector in tools/vectors/derive-v2.json (1621.291234ms)
-✔ JS commitment equals the wasm commitment for a grafted budget-256 bundle (806.417198ms)
-✔ bundle seeds use stateful index epoch-1 and stateless index recoveryCount (24.499774ms)
-✔ phrase helpers: new phrases are 24 valid words; bad checksum is rejected (1.888092ms)
-✔ reserve writes and reads back; a different digest at a reserved leaf is refused; the identical digest is allowed (2.812061ms)
-✔ a second store instance on the same storage (another tab) sees the reservation and refuses (1.8833ms)
-✔ reserve refuses to report success when the write does not stick (0.360428ms)
-✔ a corrupt store makes reserve refuse (0.208318ms)
-✔ update cannot change identity fields (0.550955ms)
-✔ export/import round trip; conflicts are reported and the existing record wins (0.815233ms)
-✔ next leaf = 1 + max(local reserved, on-chain used) (+ optional skip); 255 is the last withdrawal leaf, 256 kept (0.385529ms)
-ℹ tests 14
+✔ fund before creation, create with the gas wallet, two withdrawals with reservations, refusals (2302.931889ms)
+# eth_estimateGas withdraw at leaf 5: 541899; page default gas limit 1000000
+✔ eth_estimateGas for a withdrawal stays well below the page's default limit (371.356073ms)
+✔ fast bitmap read equals the isLeafUsed scan on the deployed bytecode (227.364642ms)
+✔ fast read on the real cell matches the scan after real withdrawals (36.076971ms)
+✔ leaf read falls back to the scan when storage reads fail, and retries a rate-limited chunk (1556.687896ms)
+✔ a storage read that disagrees with isLeafUsed is rejected (7.076338ms)
+# keygen (2 x wasm keygen, budget 256) in Node: 674 ms
+✔ derivation v2 matches every vector in tools/vectors/derive-v2.json (1341.469004ms)
+✔ JS commitment equals the wasm commitment for a grafted budget-256 bundle (683.930486ms)
+✔ bundle seeds use stateful index epoch-1 and stateless index recoveryCount (29.046575ms)
+✔ phrase helpers: new phrases are 24 valid words; bad checksum is rejected (1.769811ms)
+✔ reserve writes and reads back; a different digest at a reserved leaf is refused; the identical digest is allowed (1.654938ms)
+✔ a second store instance on the same storage (another tab) sees the reservation and refuses (1.33864ms)
+✔ reserve refuses to report success when the write does not stick (0.166126ms)
+✔ a corrupt store makes reserve refuse (0.172255ms)
+✔ update cannot change identity fields (0.286791ms)
+✔ export/import round trip; conflicts are reported and the existing record wins (0.492849ms)
+✔ next leaf = 1 + max(local reserved, on-chain used) (+ optional skip); 255 is the last withdrawal leaf, 256 kept (0.243593ms)
+ℹ tests 18
 ℹ suites 0
-ℹ pass 14
+ℹ pass 18
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 7116.232099
+ℹ duration_ms 8109.806664

@@ -16,7 +16,7 @@ The page sends no request at all until you press **Go online / Refresh from chai
    - macOS: `shasum -a 256 tachi-vault.html`
    - Windows: `certutil -hashfile tachi-vault.html SHA256`
 
-Current file: 587,094 bytes, sha256 `5ed4868696656baa54f9a64f4ecfe806404067d83b3b4cb0365a198b6c5b4b9f`.
+Current file: 588,622 bytes, sha256 `291f2a32be007a8a7e30acd533bbdd6d53017f97ae30dc9b9664101f4d94e301`.
 
 ## Open it
 
@@ -38,6 +38,8 @@ To pay gas you can use a throwaway gas wallet the page makes and keeps in local 
 ## The leaf record: export it, import it
 
 Every signature uses a one-time leaf. Before signing, the page records the leaf and the exact message in this browser's local storage and reads the record back. It never signs a different message with a recorded leaf. Re-signing the identical message (resubmitting) is allowed. The next leaf is 1 + the highest leaf recorded here or used on-chain. Leaf 255 is the last withdrawal; leaf 256 is kept for a key rotation.
+
+To find the leaves already used on-chain, the page reads the Cell's used-leaf bitmap from storage (two requests) and confirms the answer with the contract's `isLeafUsed`. If that fails it falls back to asking `isLeafUsed` for every leaf, paced to stay under public RPC rate limits.
 
 The record is only in this browser. **Export state** after each withdrawal and **Import state** on every other device or browser you sign with. The file holds no secrets. If the page sees a vault with on-chain activity but no local record, it warns you, asks for an explicit acknowledgement, and skips a margin of leaves (default 4). The clean fix in that case is a recovery to a fresh key with `tools/sign.mjs`.
 
