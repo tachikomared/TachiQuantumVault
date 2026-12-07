@@ -60,6 +60,21 @@ One-time BIP-39 phrase (not published), keys via derivation v2 refs `0:0:4` and 
 
 The withdraw emitted `Withdrawn` (topic `0x48f301e8…3064`), the Cell balance went back to 0 and its nonce to 1. Gas figures are whole-transaction gasUsed, not comparable with the execution-gas table in REPORT.md.
 
+### First run through the browser page (`app/dist/tachi-vault.html`), 2026-12-07
+
+The owner ran the single-file page from his own browser (served from `http://localhost`, gas paid with a browser wallet) against Base mainnet. Cell `0x124a2AcDB4E72E3f3F7ECbB5C9B5FBEf23ecA6F0`, sender and recipient `0x879BB924671D4D4c5BBd23AA98C689FEF02B511d`.
+
+| Step | Tx | Block | Gas used |
+|---|---|---|---|
+| about 0.000697 ETH into the vault address, before the Cell existed | `0x05c91c0c55c3e1951ef584e5b8adcf39bd39ca7895e980d8336f191257bd1d87` | 67091184 | not recorded |
+| createCell | `0x1fd3c725cdcc0db0eb8bccb96f6379f2fe5f086186ebecd583582375ff3cb647` | 67091335 | 319,231 |
+| withdraw 0.0002 ETH to the recipient | `0x0b4a4c3ccf5eb9bc4f48cf3a9dd2f747901ec99705bf57f41138d7e1214a4f6d` | 67094610 | 280,319 |
+
+- The createCell transaction did not call the factory directly: the wallet routed it through `0xdb9B1e94B5b69Df7e401DDbedE43491141047dB3` (labelled "MetaMask: Delegation Manager" on Basescan, `redeemDelegations`). It still created the Cell at the predicted address, which is the expected behaviour: who sends the transaction does not matter.
+- The withdraw shows status Success and an internal transfer of 0.0002 ETH from the Cell to the recipient; gas limit 1,000,000, fee 0.000002411255461079 ETH. The Cell balance afterwards was 0.000497227805694088 ETH.
+- Finding from this run: the first page build (sha256 `5ed48686…4b9f`) failed to refresh on the public RPC, because it asked `isLeafUsed` for all 256 leaves and hit the 25 requests a second limit of `https://mainnet.base.org`. Fixed in the build with sha256 `291f2a32…e301` (bitmap read in two requests); the withdraw above was made with that build.
+- These figures were read from Basescan on 2026-12-07. There is no raw RPC log of this run in the repository, and the event logs were not read separately. ERC-20 withdrawal through the page has not been exercised on mainnet.
+
 ### Raw logs in `evidence/deploy/`
 
 `build_raw.txt`, `dryrun_raw.txt` (first deployer, abandoned, never funded), `dryrun2_raw.txt` (this deployer), `broadcast_raw.txt`, `broadcast_run-latest.json`, `post_checks_raw.txt`, `smoke_raw.txt`.

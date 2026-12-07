@@ -8,6 +8,12 @@
 
 The page sends no request at all until you press **Go online / Refresh from chain**. After that it talks only to the JSON-RPC URL you set (default `https://mainnet.base.org`). That provider sees your IP address and your vault address, so paste your own RPC URL first if you prefer. Your phrase and keys are never sent anywhere.
 
+## How far it has been tested
+
+- Local chain: 18 Node tests and 38 browser checks against anvil with the exact mainnet bytecode (`app/evidence/`).
+- Base mainnet: one run by the owner on 2026-12-07, creating a vault and withdrawing ETH from it; transactions in [../DEPLOYMENTS.md](../DEPLOYMENTS.md). ERC-20 withdrawal through the page has not been tried on mainnet yet.
+- Browsers: Chrome only. Firefox and Safari are untested.
+
 ## Get it and verify it
 
 1. Download `app/dist/tachi-vault.html` from the repository (on GitHub: open the file, then "Download raw file").

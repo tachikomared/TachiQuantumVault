@@ -55,7 +55,7 @@ Deployment script `script/Deploy.s.sol` was first dry-run against a Base fork wi
 
 ## Use it from your own browser
 
-`app/dist/tachi-vault.html` is a single self-contained page for creating, funding and withdrawing from a vault on Base mainnet without any website: download the file, check its hash, open it. It sends nothing until you press "Go online", and then only to the RPC URL you choose. v1 covers create, fund and withdraw (ETH and ERC-20); no rotation, recovery or NFTs. Experimental and unaudited, like everything here. Instructions, verification and rebuild steps: [app/README.md](app/README.md).
+`app/dist/tachi-vault.html` is a single self-contained page for creating, funding and withdrawing from a vault on Base mainnet without any website: download the file, check its hash, open it. It sends nothing until you press "Go online", and then only to the RPC URL you choose. v1 covers create, fund and withdraw (ETH and ERC-20); no rotation, recovery or NFTs. Experimental and unaudited, like everything here. It has been run once against Base mainnet (create and ETH withdraw; transactions in [DEPLOYMENTS.md](DEPLOYMENTS.md)). Instructions, verification and rebuild steps: [app/README.md](app/README.md).
 
 Current file: sha256 `291f2a32be007a8a7e30acd533bbdd6d53017f97ae30dc9b9664101f4d94e301` (also in `app/dist/SHA256SUMS`).
 
