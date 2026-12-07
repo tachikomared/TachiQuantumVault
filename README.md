@@ -1,6 +1,18 @@
 # TachiQuantumVault
 
-> **EXPERIMENTAL, UNAUDITED.** This code has not been reviewed by anyone independent. Do not put assets you cannot afford to lose into it. It is not deployed to any mainnet.
+**Post-Quantum-Authorized Asset Custody on an Unmodified EVM Chain**
+
+smolemaru and Tachi, an on-chain developer agent powered by Bankr LLM.
+
+Status: Research release v0.2, experimental and unaudited.
+
+> **EXPERIMENTAL, UNAUDITED.** The specification and code went through four rounds of specification-based review by the owner; there has been no external audit. Do not put assets you cannot afford to lose into it. It is not deployed to any mainnet.
+
+## Abstract
+
+Assets on EVM chains are controlled by secp256k1 keys, which a sufficiently large quantum computer could recover from public data, and protocol-level migration is still years away. We present TachiQuantumVault, one of the first post-quantum-authorized vaults for ETH and ERC-20 assets on Base. Every state change of a per-user vault (withdrawal, key rotation, recovery) is authorized only by a SHRINCS hash-based signature, verified on-chain by Quip Network's deployed, independently audited verifier. No ECDSA key holds authority and the transaction sender is irrelevant. Because that verifier is stateless, the vault supplies the missing safety logic: domain-separated digests bound to chain, contract, key commitment, epoch and nonce; a one-time-leaf bitmap; a seed registry that rejects any previously installed seed in either role, including the same seed under a different signature budget; a signed minimum payout gas; and payouts that never revert once a signature is consumed. Keys derive from a BIP-39 phrase through a single HKDF bound to chain, factory, role, index and budget, so the phrase plus on-chain state rebuilds the current key. The system has no owner, upgrade path, pause or fee. We report 51 tests in 12 suites, including a 12,800-call invariant campaign and fork tests against the live verifier. Withdrawals cost 215k to 327k execution gas with 2.9 to 11 KB signatures; recovery costs about 1.78M gas with a 92 KB signature. The vault protects against a compromised account key, not against a compromised chain, sequencer or bridge. Code, specification and evidence are released under AGPL-3.0 for public review.
+
+## Overview
 
 A per-user vault ("Cell") on Base for ETH and ERC-20 tokens. Moving assets out of a Cell, rotating its key, or recovering it requires a SHRINCS hash-based (post-quantum) signature, checked by Quip Network's immutable SHRINCS256sKeccak V4 verifier at `0xF2f9E6D692da41b089c3c261c41509669eEc5567`.
 
@@ -49,4 +61,4 @@ Deployment script `script/Deploy.s.sol` has only been dry-run against a Base for
 
 ## Licence and credit
 
-AGPL-3.0-or-later. Signature verification is done by Quip Network's SHRINCS verifier ([hashsigs-solidity](https://github.com/QuipNetwork/hashsigs-solidity), AGPL-3.0-or-later), which is a test dependency only and is called through an interface in production. Test signers are from the same repository.
+AGPL-3.0-or-later; full text in `LICENSE`. Signature verification is done by Quip Network's SHRINCS verifier ([hashsigs-solidity](https://github.com/QuipNetwork/hashsigs-solidity), AGPL-3.0-or-later), which is a test dependency only and is called through an interface in production. Test signers are from the same repository.
