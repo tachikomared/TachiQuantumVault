@@ -1,0 +1,20 @@
+{
+  "name": "tqv-offline-page",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-or-later",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test --test-reporter=spec test/*.test.mjs"
+  },
+  "dependencies": {
+    "@noble/hashes": "1.8.0",
+    "@quip.network/hashsigs-wasm": "0.2.1",
+    "@scure/bip39": "1.5.4",
+    "viem": "2.21.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.10"
+  }
+}

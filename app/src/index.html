@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<!--
+  TachiQuantumVault offline page (v1). EXPERIMENTAL, UNAUDITED.
+  SPDX-License-Identifier: AGPL-3.0-or-later
+  Copyright (C) 2026 smolemaru and Tachi (TachikomaRed). This program is free software: you can
+  redistribute it and/or modify it under the terms of the GNU Affero General Public License as
+  published by the Free Software Foundation, either version 3 of the License, or (at your option)
+  any later version. It is distributed WITHOUT ANY WARRANTY. Source: the app/ folder of the
+  TachiQuantumVault repository (build with: cd app && npm ci --ignore-scripts && node build.mjs).
+  Includes Quip Network's SHRINCS signer (@quip.network/hashsigs-wasm 0.2.1, AGPL-3.0-or-later),
+  viem (MIT), @noble/hashes (MIT), @scure/bip39 (MIT), @noble/curves (MIT).
+  Build: __BUILD_INFO__
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src data:; connect-src http: https:; worker-src blob:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>TachiQuantumVault (offline page, experimental)</title>
+<style>/*__CSS__*/</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">TachiQuantumVault <span class="muted">offline page v1</span></div>
+  <div id="netbadge" class="netbadge" aria-live="polite"></div>
+</header>
+
+<div class="banner" role="note">
+  <strong>Experimental and unaudited.</strong> Only put in what you can afford to lose.
+  <ul>
+    <li>The vault guards your funds against a stolen or broken wallet key (including a future quantum attack on ordinary keys). It does not protect against a compromised chain, sequencer, bridge or token.</li>
+    <li>Lose the phrase and you lose the funds. Nobody can restore them.</li>
+    <li>Each signature uses a one-time leaf. Signing two different messages with the same leaf weakens the key. This page records every leaf it uses in this browser to prevent that. Export that record and keep it.</li>
+  </ul>
+</div>
+
+<main>
+<!-- 1 -->
+<section class="card" id="s1">
+  <h2><span class="num">1</span> Your phrase</h2>
+  <div id="phraseLoaded" class="ok" hidden>
+    <p><strong>Phrase loaded</strong> <span id="phraseWhere"></span></p>
+    <button id="btnForget" class="secondary">Forget the phrase</button>
+  </div>
+  <div id="phraseInput">
+    <p>The phrase is the only key to your vault. This page keeps it in memory and never sends it anywhere.</p>
+    <div class="tabs" role="tablist">
+      <button id="tabNew" class="tab active" role="tab">Create a new phrase</button>
+      <button id="tabImport" class="tab" role="tab">I have a phrase</button>
+    </div>
+    <div id="paneNew">
+      <button id="btnGenerate">Generate 24 words</button>
+      <div id="newWords" hidden>
+        <p class="warn-text">Write these 24 words on paper, in order. Do not take a screenshot or store them in a cloud service.</p>
+        <ol id="wordGrid" class="words"></ol>
+        <label class="check"><input type="checkbox" id="chkWrote"> I have written the words down</label>
+        <div id="confirmBox" hidden>
+          <p>Type these words from your paper to confirm:</p>
+          <div id="confirmFields" class="confirm"></div>
+          <button id="btnConfirm">Confirm and continue</button>
+        </div>
+      </div>
+    </div>
+    <div id="paneImport" hidden>
+      <label for="taPhrase">Your 12 or 24 words</label>
+      <textarea id="taPhrase" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+      <details>
+        <summary>Optional BIP-39 passphrase</summary>
+        <p class="muted">Only if you set one when you first used this phrase. A different passphrase gives a different vault.</p>
+        <input id="inPassphrase" type="password" autocomplete="off">
+      </details>
+      <button id="btnImport">Use this phrase</button>
+    </div>
+    <label class="check"><input type="checkbox" id="chkSession"> Keep the phrase until I close this tab (stored in this tab's session storage; other local files opened in this tab could read it). Off: the phrase is gone when you reload.</label>
+  </div>
+  <p id="msg1" class="msg" role="status"></p>
+</section>
+
+<!-- 2 -->
+<section class="card" id="s2">
+  <h2><span class="num">2</span> Your vault address</h2>
+  <p id="keyStatus" class="muted">Load a phrase first.</p>
+  <div id="addrBox" hidden>
+    <div class="addr" id="cellAddr"></div>
+    <div class="row">
+      <button id="btnCopyAddr" class="secondary">Copy address</button>
+      <a id="lnkAddr" class="btnlink" target="_blank" rel="noopener noreferrer" hidden>View on explorer</a>
+    </div>
+    <p>This address was computed on your device from your phrase. You can send funds to it before the vault contract exists. Send only on <span class="chainName"></span>.</p>
+    <details>
+      <summary>Details</summary>
+      <dl class="kv">
+        <dt>Key commitment</dt><dd id="kvCommit" class="mono"></dd>
+        <dt>Key used for signing</dt><dd id="kvRef" class="mono"></dd>
+        <dt>Key build time</dt><dd id="kvTime"></dd>
+      </dl>
+    </details>
+  </div>
+  <p id="msg2" class="msg" role="status"></p>
+</section>
+
+<!-- 3 -->
+<section class="card" id="s3">
+  <h2><span class="num">3</span> Fund</h2>
+  <p id="onlineNote" class="note">This page has sent nothing so far. When you press the button below it asks the RPC provider (<span id="noteRpc" class="mono"></span>) for your vault's state; that provider sees your IP address and your vault address. You can paste your own RPC URL in the developer settings at the bottom first.</p>
+  <div class="row">
+    <button id="btnRefresh" class="secondary">Go online / Refresh from chain</button>
+    <span id="rpcStatus" class="muted"></span>
+  </div>
+  <dl class="kv" id="vaultKv" hidden>
+    <dt>Vault contract</dt><dd id="kvExists"></dd>
+    <dt>ETH balance</dt><dd id="kvEth"></dd>
+    <dt>On-chain state</dt><dd id="kvState"></dd>
+  </dl>
+  <table class="tokens" id="tokTable" hidden><thead><tr><th>Token</th><th>Balance in vault</th><th></th></tr></thead><tbody id="tokBody"></tbody></table>
+  <details>
+    <summary>Add an ERC-20 token by address</summary>
+    <div class="row"><input id="inToken" placeholder="0x... token address" autocomplete="off" spellcheck="false"><button id="btnAddToken" class="secondary">Add</button></div>
+  </details>
+  <p class="muted">ETH and ERC-20 tokens only. NFTs sent to the vault cannot be withdrawn with this version.</p>
+  <p id="msg3" class="msg" role="status"></p>
+</section>
+
+<!-- paying gas -->
+<section class="card" id="sGas">
+  <h2><span class="num">&#9881;</span> Paying for transactions</h2>
+  <p>Creating the vault and withdrawing are ordinary transactions that someone must pay gas for. Whoever sends them has no power over the vault: only signatures from your phrase move funds.</p>
+  <div class="radios">
+    <label><input type="radio" name="sender" value="gas" checked> Gas wallet made by this page</label>
+    <label><input type="radio" name="sender" value="injected" id="radInjected"> Browser wallet <span id="injNote" class="muted"></span></label>
+    <label><input type="radio" name="sender" value="copy"> Copy the transaction and send it some other way</label>
+  </div>
+  <div id="gasPane">
+    <p class="muted">A throwaway ordinary key, kept in this browser's local storage. Send it a little ETH (a few cents is plenty on Base). It only pays gas. It cannot touch your vault. Local storage is readable by other local files opened in this browser, so keep only small amounts here.</p>
+    <div id="gwNone"><button id="btnGwCreate" class="secondary">Create gas wallet</button></div>
+    <div id="gwSome" hidden>
+      <div class="addr small" id="gwAddr"></div>
+      <p>Balance: <span id="gwBal">?</span></p>
+      <div class="row">
+        <button id="btnGwCopy" class="secondary">Copy address</button>
+        <button id="btnGwExport" class="secondary">Show its private key</button>
+        <button id="btnGwForget" class="secondary">Forget it</button>
+      </div>
+      <pre id="gwKey" class="mono secret" hidden></pre>
+      <div class="row"><input id="inSweep" placeholder="0x... send all gas wallet ETH to" spellcheck="false"><button id="btnSweep" class="secondary">Sweep</button></div>
+    </div>
+  </div>
+  <div id="injPane" hidden><p class="muted">Uses the wallet extension of this browser (window.ethereum). Extensions usually do not work on pages opened from a file; serve the page from http://localhost if you want this.</p></div>
+  <div id="copyPane" hidden><p class="muted">The page shows the transaction (to, value, gas, data). Anyone can submit it from any account; the signature inside only allows exactly this withdrawal. You may paste the transaction hash back to follow it, but you do not have to.</p></div>
+  <p id="msgGas" class="msg" role="status"></p>
+</section>
+
+<!-- 4 -->
+<section class="card" id="s4">
+  <h2><span class="num">4</span> Create the vault</h2>
+  <p id="createState" class="muted">Load a phrase and refresh first.</p>
+  <button id="btnCreate" hidden>Create my vault</button>
+  <div id="createTx" hidden></div>
+  <p id="msg4" class="msg" role="status"></p>
+</section>
+
+<!-- 5 -->
+<section class="card" id="s5">
+  <h2><span class="num">5</span> Withdraw</h2>
+  <div id="newDevice" class="danger" hidden>
+    <p><strong>This browser has no record of the leaves already used by this vault.</strong></p>
+    <p>The vault has on-chain activity, but this page has never signed for it here (a new device, a cleared browser, or another tool). If a signature was ever made elsewhere and did not land on-chain, its leaf looks unused, and signing a different message with it would weaken your key.</p>
+    <p>Best: import the state file exported from the other device (below). The fully clean fix is a recovery to a fresh key, which this version of the page cannot do (tools/sign.mjs can).</p>
+    <label>Extra leaves to skip as a margin <input id="inSkip" type="number" min="0" max="64" value="4" class="narrow"></label>
+    <label class="check"><input type="checkbox" id="chkAck"> I understand the risk and want to continue from the leaves visible on-chain plus the margin above.</label>
+  </div>
+  <div id="newInfo" class="note" hidden>If you ever signed with this phrase on another device or tool, import that device's state file before withdrawing.</div>
+  <p id="leafInfo" class="muted">Create the vault first.</p>
+  <div id="wForm" hidden>
+    <label for="selAsset">Asset</label>
+    <select id="selAsset"></select>
+    <label for="inTo">Recipient address</label>
+    <input id="inTo" placeholder="0x..." autocomplete="off" spellcheck="false">
+    <label for="inAmount">Amount</label>
+    <div class="row"><input id="inAmount" placeholder="0.0" inputmode="decimal" autocomplete="off"><button id="btnMax" class="secondary">Max</button></div>
+    <details>
+      <summary>Advanced</summary>
+      <label>Valid for (minutes) <input id="inMinutes" type="number" min="5" max="10080" value="60" class="narrow"></label>
+      <label>Signed minimum payout gas <input id="inMpg" type="number" min="200000" max="5000000" step="1000" value="200000" class="narrow"></label>
+      <p class="muted">The gas the vault must forward to the recipient. 200000 covers ordinary accounts and common tokens. Raise it for smart-contract wallets or unusual tokens: if it is too low the payout can fail and the signature is still used up.</p>
+      <label>Gas limit <input id="inGas" type="number" min="300000" max="15000000" step="10000" class="narrow" placeholder="auto"></label>
+      <p class="muted">Default 1,000,000 (more when the payout gas is raised). A withdrawal usually needs 0.5-0.65 million. You pay only for gas actually used; the rest is refunded. Too low a limit makes the whole transaction fail without using the signature.</p>
+    </details>
+    <button id="btnPrepare">Prepare withdrawal</button>
+  </div>
+  <div id="prepBox" class="note" hidden>
+    <dl class="kv" id="prepKv"></dl>
+    <div class="row"><button id="btnSign">Sign and send</button><button id="btnCancelPrep" class="secondary">Cancel</button></div>
+  </div>
+  <div id="sendBox" hidden></div>
+  <p id="msg5" class="msg" role="status"></p>
+
+  <h3>Leaf record in this browser</h3>
+  <p class="muted">Every signature this page made, recorded before signing. Public data only, no secrets. Export it after each withdrawal and import it on any other device you use.</p>
+  <table class="res" id="resTable" hidden><thead><tr><th>Leaf</th><th>What</th><th>Status</th><th></th></tr></thead><tbody id="resBody"></tbody></table>
+  <div class="row">
+    <button id="btnExport" class="secondary">Export state</button>
+    <label class="filebtn secondary">Import state<input id="inImport" type="file" accept=".json,application/json" hidden></label>
+  </div>
+  <p id="msgRes" class="msg" role="status"></p>
+</section>
+
+<section class="card" id="sNot">
+  <h2>Not in this version</h2>
+  <ul>
+    <li>Key rotation (rotateKey) and recovery (recover). Both exist in the contracts and in tools/sign.mjs. When the last withdrawal leaf (255) is used, rotate with that tool.</li>
+    <li>NFTs (ERC-721, ERC-1155).</li>
+  </ul>
+</section>
+
+<section class="card" id="sAdv">
+  <details id="advDetails">
+    <summary>Advanced / developer settings</summary>
+    <p class="muted">Keys are derived per chain and per factory, so changing these gives a different vault. Only change them for testing (for example a local anvil with chain id 31337).</p>
+    <label for="inRpc">JSON-RPC URL (reads and transaction broadcast)</label>
+    <input id="inRpc" spellcheck="false" autocomplete="off">
+    <label for="inChain">Chain id</label>
+    <input id="inChain" type="number" class="narrow">
+    <label for="inFactory">Factory address</label>
+    <input id="inFactory" spellcheck="false" autocomplete="off">
+    <label for="inImpl">Cell implementation address</label>
+    <div class="row"><input id="inImpl" spellcheck="false" autocomplete="off"><button id="btnReadImpl" class="secondary">Read from factory</button></div>
+    <label for="inExplorer">Explorer URL (optional)</label>
+    <input id="inExplorer" spellcheck="false" autocomplete="off">
+    <div class="row"><button id="btnSaveAdv">Save</button><button id="btnResetAdv" class="secondary">Reset to Base mainnet</button></div>
+    <p id="msgAdv" class="msg" role="status"></p>
+  </details>
+</section>
+</main>
+
+<footer>
+  <p>TachiQuantumVault by smolemaru and Tachi. Licence: AGPL-3.0-or-later (<a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener noreferrer">text</a>). Source and audit status: <a href="https://github.com/tachikomared/tachiquantumvault" target="_blank" rel="noopener noreferrer">github.com/tachikomared/tachiquantumvault</a>.</p>
+  <p>Signatures are made with Quip Network's SHRINCS signer (hashsigs-wasm) and checked on-chain by Quip Network's verifier (<a href="https://github.com/QuipNetwork/hashsigs-solidity" target="_blank" rel="noopener noreferrer">hashsigs-solidity</a>, AGPL-3.0-or-later). This page makes no network requests except to the RPC URL you set.</p>
+  <p class="muted mono" id="buildInfo">__BUILD_INFO__</p>
+</footer>
+<script>/*__JS__*/</script>
+</body>
+</html>

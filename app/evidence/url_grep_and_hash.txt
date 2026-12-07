@@ -1,0 +1,11 @@
+      1 http://localhost
+      1 https://basescan.org
+      1 https://github.com/QuipNetwork/hashsigs-solidity
+      1 https://github.com/tachikomared/tachiquantumvault
+      1 https://mainnet.base.org
+      1 https://www.gnu.org/licenses/agpl-3.0.html
+# eval / new Function occurrences: 0
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src data:; connect-src http: https:; worker-src blob:; base-uri 'none'; form-action 'none'">
+# sha256 and size
+5ed4868696656baa54f9a64f4ecfe806404067d83b3b4cb0365a198b6c5b4b9f  dist/tachi-vault.html
+587094 bytes

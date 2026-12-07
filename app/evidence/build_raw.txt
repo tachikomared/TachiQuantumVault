@@ -1,0 +1,5 @@
+wrote dist/tachi-vault.html
+size   587094 bytes (573.3 KiB); worker 202014 bytes, page script 516138 bytes
+sha256 5ed4868696656baa54f9a64f4ecfe806404067d83b3b4cb0365a198b6c5b4b9f
+IDENTICAL: two consecutive builds
+fresh copy in /tmp/rb after npm ci --ignore-scripts: sha256 5ed4868696656baa54f9a64f4ecfe806404067d83b3b4cb0365a198b6c5b4b9f

@@ -1,0 +1,8 @@
+addr 0xc496Ce0330d26672125802930a95448567b50A4C
+time 587 ms in the signer (588 ms total)
+requests before Go online: []
+msg3 Could not read from the RPC (http://127.0.0.1:9): RPC not reachable (Failed to fetch). Your address above is still correct; it was computed offline.
+error: Failed to load resource: net::ERR_UNSAFE_PORT
+error: Error: Could not read from the RPC (http://127.0.0.1:9): RPC not reachable (Failed to fetch). Your address above is still correct; it was computed offline.
+    at Qe (file:///home/claude/tqv-page/app/dist/tachi-vault.html:22869:758)
+blocked []

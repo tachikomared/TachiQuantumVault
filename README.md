@@ -51,7 +51,13 @@ Signer tool for manual fork/testnet testing: `cd tools && npm ci --ignore-script
 
 **Warning:** `node sign.mjs derive` prints the derived seed in plain text on stdout. Run it only on a trusted machine, do not run it in CI or anywhere stdout is logged, and redirect the output to a file only you can read.
 
-Deployment script `script/Deploy.s.sol` has only been dry-run against a Base fork, with no broadcast and no signer (`evidence/d3/deploy_dryrun_raw.txt`). Mainnet deployment needs explicit owner approval after independent review.
+Deployment script `script/Deploy.s.sol` was first dry-run against a Base fork with no broadcast and no signer (`evidence/d3/deploy_dryrun_raw.txt`), then broadcast once to Base mainnet from tag `v0.2.0-rc1` with explicit owner approval. The result is recorded in [DEPLOYMENTS.md](DEPLOYMENTS.md).
+
+## Use it from your own browser
+
+`app/dist/tachi-vault.html` is a single self-contained page for creating, funding and withdrawing from a vault on Base mainnet without any website: download the file, check its hash, open it. It sends nothing until you press "Go online", and then only to the RPC URL you choose. v1 covers create, fund and withdraw (ETH and ERC-20); no rotation, recovery or NFTs. Experimental and unaudited, like everything here. Instructions, verification and rebuild steps: [app/README.md](app/README.md).
+
+Current file: sha256 `5ed4868696656baa54f9a64f4ecfe806404067d83b3b4cb0365a198b6c5b4b9f` (also in `app/dist/SHA256SUMS`).
 
 ## Try it locally, offline
 

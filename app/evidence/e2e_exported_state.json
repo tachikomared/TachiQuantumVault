@@ -1,0 +1,73 @@
+{
+  "format": "tachi-vault-reservations-v1",
+  "exported": "2026-12-07T01:43:57.337Z",
+  "note": "TachiQuantumVault leaf reservations. Public data only, no secrets. Import it on any device that signs for these vaults.",
+  "reservations": [
+    {
+      "chainId": 31337,
+      "factory": "0x5fbdb2315678afecb367f032d93f642f64180aa3",
+      "cell": "0x77e356556490b4520243c76811f833c41f81c874",
+      "commitment": "0xd965d58ffc21547e83becc86ef4d6e36e278f03438e980b2f863aed0cfcb887e",
+      "epoch": "1",
+      "leaf": 1,
+      "digest": "0x704ad47140e29b1de1043fa01f39b8e24ca5b911d519b75956c7c41d6456cacb",
+      "action": "withdraw",
+      "args": {
+        "token": "0x0000000000000000000000000000000000000000",
+        "to": "0x000000000000000000000000000000000000bEEF",
+        "amount": "100000000000000000",
+        "minPayoutGas": 200000,
+        "deadline": "1796611410"
+      },
+      "nonce": "0",
+      "created": "2026-12-07T01:43:31.162Z",
+      "txHash": "0x1b4abb25432edde1549f873d9d07078dbe9acf51388e2d696267cc36e281e3d1",
+      "updated": "2026-12-07T01:43:33.222Z",
+      "outcome": "Withdrawn"
+    },
+    {
+      "chainId": 31337,
+      "factory": "0x5fbdb2315678afecb367f032d93f642f64180aa3",
+      "cell": "0x77e356556490b4520243c76811f833c41f81c874",
+      "commitment": "0xd965d58ffc21547e83becc86ef4d6e36e278f03438e980b2f863aed0cfcb887e",
+      "epoch": "1",
+      "leaf": 2,
+      "digest": "0x03fe6dbdbf638b695437c800da57e0dd452283ec8e4ae425e851260dff76994f",
+      "action": "withdraw",
+      "args": {
+        "token": "0x0000000000000000000000000000000000000000",
+        "to": "0x000000000000000000000000000000000000bEEF",
+        "amount": "100000000000000000",
+        "minPayoutGas": 200000,
+        "deadline": "1796611415"
+      },
+      "nonce": "1",
+      "created": "2026-12-07T01:43:35.271Z",
+      "txHash": "0xe0ccd83368466190d31443c9b4ef3e4893fca6cc9f992f33a09db850ce8b0e72",
+      "updated": "2026-12-07T01:43:37.106Z",
+      "outcome": "Withdrawn"
+    },
+    {
+      "chainId": 31337,
+      "factory": "0x5fbdb2315678afecb367f032d93f642f64180aa3",
+      "cell": "0x77e356556490b4520243c76811f833c41f81c874",
+      "commitment": "0xd965d58ffc21547e83becc86ef4d6e36e278f03438e980b2f863aed0cfcb887e",
+      "epoch": "1",
+      "leaf": 3,
+      "digest": "0xd0795ca3c464cd992825df6681c45ebf2f3638338e1b713d10d3a2930a837f5b",
+      "action": "withdraw",
+      "args": {
+        "token": "0x0000000000000000000000000000000000000000",
+        "to": "0x000000000000000000000000000000000000bEEF",
+        "amount": "50000000000000000",
+        "minPayoutGas": 200000,
+        "deadline": "1796611429"
+      },
+      "nonce": "2",
+      "created": "2026-12-07T01:43:51.360Z",
+      "txHash": "0x90f237b9f001e761b5b9258026bf925ea841e69701c2772713692d0cb7806c62",
+      "updated": "2026-12-07T01:43:53.659Z",
+      "outcome": "Withdrawn"
+    }
+  ]
+}

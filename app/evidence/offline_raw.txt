@@ -1,0 +1,10 @@
+interfaces: ['lo']
+outbound connect to 1.1.1.1:443 fails as expected: [Errno 101] Network is unreachable
+header: Base mainnet · chain 8453 · factory 0x5710…8cD4 · RPC 127.0.0.1:1 (offline: nothing sent yet)
+derived vault address (Base 8453, Base factory): 0x98161f789eA8b00b4b6fC81AD05f6bed861bE322
+commitment: 0x6212228c521b997634f82e6a3f46a3f888f14cc8ed466d39f82f170806f36b6b
+keygen: 612 ms in the signer (615 ms total)
+requests before Go online: []
+RPC message: Could not read from the RPC (http://127.0.0.1:1): RPC not reachable (Failed to fetch). Your address above is still correct; it was computed offline.
+page errors: []
+OFFLINE CHECK DONE
