@@ -10,7 +10,7 @@ Status: Research release v0.2, experimental and unaudited.
 
 ## Abstract
 
-Assets on EVM chains are controlled by secp256k1 keys, which a sufficiently large quantum computer could recover from public data, and protocol-level migration is still years away. We present TachiQuantumVault, one of the first post-quantum-authorized vaults for ETH and ERC-20 assets on Base. Every state change of a per-user vault (withdrawal, key rotation, recovery) is authorized only by a SHRINCS hash-based signature, verified on-chain by Quip Network's deployed, independently audited verifier. No ECDSA key holds authority and the transaction sender is irrelevant. Because that verifier is stateless, the vault supplies the missing safety logic: domain-separated digests bound to chain, contract, key commitment, epoch and nonce; a one-time-leaf bitmap; a seed registry that rejects any previously installed seed in either role, including the same seed under a different signature budget; a signed minimum payout gas; and payouts that never revert once a signature is consumed. Keys derive from a BIP-39 phrase through a single HKDF bound to chain, factory, role, index and budget, so the phrase plus on-chain state rebuilds the current key. The system has no owner, upgrade path, pause or fee. We report 51 tests in 12 suites, including a 12,800-call invariant campaign and fork tests against the live verifier. Withdrawals cost 215k to 327k execution gas with 2.9 to 11 KB signatures; recovery costs about 1.78M gas with a 92 KB signature. The vault protects against a compromised account key, not against a compromised chain, sequencer or bridge. Code, specification and evidence are released under AGPL-3.0 for public review.
+Assets on EVM chains are controlled by secp256k1 keys, which a sufficiently large quantum computer could recover from public data, and protocol-level migration is still years away. We present TachiQuantumVault, one of the first post-quantum-authorized vaults for ETH and ERC-20 assets on Base. Every state change of a per-user vault (withdrawal, key rotation, recovery) is authorized only by a SHRINCS hash-based signature, verified on-chain by Quip Network's deployed, independently audited verifier. No ECDSA key holds authority and the transaction sender is irrelevant. Because that verifier is stateless, the vault supplies the missing safety logic: domain-separated digests bound to chain, contract, key commitment, epoch and nonce; a one-time-leaf bitmap; a seed registry that rejects any previously installed seed in either role, including the same seed under a different signature budget; a signed minimum payout gas; and failed payouts that do not revert the call, so a signature that lands always consumes its one-time leaf. Keys derive from a BIP-39 phrase through a single HKDF bound to chain, factory, role, index and budget, so the phrase plus on-chain state rebuilds the current key. The system has no owner, upgrade path, pause or fee. We report 51 tests in 12 suites, including a 12,800-call invariant campaign and fork tests against the live verifier. Withdrawals cost 215k to 327k execution gas with 2.8 to 11 KB signatures; recovery costs about 1.78M gas with a 92 KB signature. The vault protects against a compromised account key, not against a compromised chain, sequencer or bridge. Code, specification and evidence are released under AGPL-3.0 for public review.
 
 ## Deployment status
 
@@ -52,6 +52,37 @@ Signer tool for manual fork/testnet testing: `cd tools && npm ci --ignore-script
 **Warning:** `node sign.mjs derive` prints the derived seed in plain text on stdout. Run it only on a trusted machine, do not run it in CI or anywhere stdout is logged, and redirect the output to a file only you can read.
 
 Deployment script `script/Deploy.s.sol` has only been dry-run against a Base fork, with no broadcast and no signer (`evidence/d3/deploy_dryrun_raw.txt`). Mainnet deployment needs explicit owner approval after independent review.
+
+## Try it locally, offline
+
+You can walk through the whole life cycle of a Cell on your own PC, against a throwaway local chain, without a Solidity compiler and without internet once set up.
+
+One-time setup (needs internet):
+
+- Foundry, for `anvil` (see the Foundry installation guide). `forge build` and solc 0.8.35 are needed only for the forge tests, not for the demo.
+- Node.js 22.
+- `cd tools && npm ci --ignore-scripts`
+
+Then, from the repository root:
+
+```bash
+sh tools/demo.sh
+```
+
+`tools/demo.sh` starts `anvil` on 127.0.0.1 on a free port with chain id 31337 (no fork), runs `tools/demo-local.mjs` against it and stops `anvil` when it exits. The demo refuses to run against anything that is not an anvil node with chain id 31337. It:
+
+- places the verifier and sibling runtime bytecode from `test/fixtures/` at their pinned addresses and checks both codehashes;
+- deploys the factory from the exact creation bytes broadcast on Base mainnet (`evidence/deploy/broadcast_run-latest.json`), so nothing is compiled, and checks that the local runtime code matches the Base codehashes once the address immutables are mapped;
+- derives keys (derivation v2, small budget of 4) from the public BIP-39 test phrase also used by the tests, predicts the Cell address and funds it before the Cell exists;
+- creates the Cell and withdraws ETH three times, printing gas and signature sizes;
+- shows that a replayed signature, a second message signed at a used leaf, an unsigned or garbage-signed call, and a real signature submitted with a different recipient or amount are all rejected (custom error names are decoded), so the account paying gas has no power;
+- rotates the key, withdraws with the new key and shows the old key is rejected;
+- recovers to a fresh bundle with the stateless signature (about 92 KB) and withdraws again;
+- rebuilds the current key from the phrase plus on-chain `state()` and checks the commitment.
+
+The ERC-20 path is not part of the demo (a token contract would need a compiler); it is covered by the forge tests.
+
+After setup, neither the demo nor the local forge suites need the network. The Fork and E2E suites do, since they read from Base. The demo uses a public test phrase on a local chain and moves nothing real. It shows that the deployed bytecode behaves as described on a local EVM; it is not an audit and does not change the experimental, unaudited status. A recorded run is in `evidence/offline/`.
 
 ## Known limits
 

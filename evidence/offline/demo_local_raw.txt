@@ -1,0 +1,176 @@
+# TachiQuantumVault offline demo, raw output
+# base commit: 158416aa63fb28af3f748f18847a4222bbf7ee45 (release branch tip), plus the uncommitted demo files
+# anvil: anvil Version: 1.10.1; node: v22.23.5; OS: Linux x86_64
+#
+# Two runs in this file: RUN 1 with the normal sandbox network; RUN 2 inside `unshare -rn` (network
+# namespace with only loopback up). See the RUN 2 header for what that does and does not prove.
+#
+# RUN 1: normal sandbox network
+# UTC time: 2026-12-07T01:05:40Z
+# command (from repo root): PATH=/home/claude/quip/tools/foundry:$PATH sh tools/demo.sh
+# ------------------------------------------------------------------
+starting anvil on http://127.0.0.1:38601 (chain id 31337, no fork)
+TachiQuantumVault offline demo (local anvil, no fork, no compiler)
+EXPERIMENTAL, UNAUDITED. Public test phrase on a throwaway local chain; nothing real is moved.
+RPC http://127.0.0.1:38601
+
+node: anvil/v1.10.1, chain id 31337
+
+[01] OK    place pinned verifier and sibling runtime code (anvil_setCode), codehashes checked
+        verifier 0xF2f9E6D692da41b089c3c261c41509669eEc5567  4581 bytes  keccak 0xe9319929e0ec163221e849962606feead3e41865677b63a96662b2ecdad78426
+        sibling  0xe52707C5D76E2F7c3314cF3dcc340eB9BbAE3864  4148 bytes  keccak 0xe8d1cd0765874bac8238d6c8790c9916d0b2a332e5abe7fd50d8ecec48a71954
+[02] OK    deploy factory from the Base mainnet creation bytes (no compiler)
+        factory        0x5FbDB2315678afecb367f032d93F642f64180aa3
+        implementation 0xa16E02E87b7454126E5E10d957A927A7F5B5d2be
+        creation input 9997 bytes, keccak 0x7732c5f63fb6a08751177ab9a9d55f4aec4292044258ee85dcc583d0cd0bf69b
+        same creation bytes as Base mainnet deploy tx (chain 8453, 0x5710765C207f1268298A5A71D1CC7E4b07ec8cD4); gas used 2,123,564
+[03] OK    local runtime code equals the Base deployment once immutables are mapped
+        factory runtime -> 0x3a97a108e83517bc305303d106f91cf936b6a4dc2fdeae474faf3c58d876574c (Base, DEPLOYMENTS.md)
+        impl    runtime -> 0xeddf7216d4f4794b3105a2c6db572bada684fb5d7ae1ea1c61cddfd945febc9a (Base, DEPLOYMENTS.md)
+        all 15 function selectors of the hand-written ABI found in the code
+[04] OK    derive keys from the public test phrase (derivation v2, chain 31337, local factory, budget 4)
+        refs (role:index:budget) 0:0:4, 0:1:4, 0:2:4, 1:0:0, 1:1:0; seeds stay in memory, not printed
+        first bundle (0:0:4 + 1:0:0) commitment 0x8bf53809fd337632442f472d327703a3fa5adc41531742fb96de18a6c6d7830c
+[05] OK    predict the Cell address (factory.predictCell == sign.mjs predict)
+        Cell 0xB04AAAF040fE0a2e3deEc3F8900cE994852f5ED4
+[06] OK    counterfactual deposit: send 1 ETH to the Cell address before it exists
+        code at Cell: none; balance 1 ETH
+[07] OK    createCell (anyone may call; all parameters fixed by the commitment)
+        tx gas used 229,197, calldata 228 bytes; state(): epoch 1, nonce 0, maxSignatures 4, recoveryCount 0; balance 1 ETH kept
+        recipient 0x2c1e1871fe19fF92ED36B55b463AE23C5fb220a1 (fresh: no code, zero balance); deadline now+1h
+[08] OK    withdraw #1: 0.1 ETH, key (s0) leaf 1
+        leaf 1, minPayoutGas 200000, gas limit 2,000,000; tx gas used 305,248, calldata 2,948 bytes; signature envelope 2,784 bytes (2.7 KiB)
+        recipient +0.1 ETH; nonce now 1
+[09] OK    replay of withdraw #1 (same signature, same arguments) is rejected
+        reverted with LeafUsed()
+[10] OK    a different message signed at already-used leaf 1 is rejected
+        valid signature over a new digest at leaf 1 -> reverted with LeafUsed() (never reuse a leaf with a real phrase)
+[11] OK    the gas-paying account has no power: unsigned, garbage-signed and redirected calls fail
+        calls from gas payer 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266:
+        no signature (empty authPath)          -> BadLeaf()
+        garbage signature at leaf 2            -> InvalidSignature()
+        real leaf-2 signature, to = gas payer  -> InvalidSignature()
+        real leaf-2 signature, amount x10      -> InvalidSignature()
+        nonce and leaf 2 unchanged
+[12] OK    withdraw #2: 0.1 ETH, key (s0) leaf 2 (the signature from the previous step, as signed)
+        leaf 2, minPayoutGas 200000, gas limit 2,000,000; tx gas used 244,209, calldata 2,980 bytes; signature envelope 2,816 bytes (2.8 KiB)
+        recipient +0.1 ETH; nonce now 2
+[13] OK    withdraw #3: 0.1 ETH, key (s0) leaf 3
+        leaf 3, minPayoutGas 200000, gas limit 2,000,000; tx gas used 245,170, calldata 3,012 bytes; signature envelope 2,848 bytes (2.8 KiB)
+        recipient +0.1 ETH; nonce now 3
+[14] OK    rotateKey to stateful index 1 (signed by s0 at leaf 4; stateless half carried)
+        tx gas used 266,560, calldata 3,076 bytes; signature envelope 2,880 bytes (2.8 KiB)
+        new commitment 0x45916b1faa77665c98855c71e4334f9cd9a13add881615d785322707c6a2dc80; epoch 2, nonce 4 (all 4 leaves of s0 used)
+[15] OK    withdraw #4: 0.05 ETH with the new key (s1) leaf 1
+        leaf 1, minPayoutGas 200000, gas limit 2,000,000; tx gas used 260,372, calldata 2,948 bytes; signature envelope 2,784 bytes (2.7 KiB)
+        recipient +0.05 ETH; nonce now 5
+[16] OK    the old key (s0) is rejected after rotation
+        old-key signature at free leaf 2 -> InvalidSignature()
+[17] OK    recover to a fresh bundle (stateful index 2, stateless index 1) with the stateless signature
+        tx gas used 2,538,415, calldata 92,004 bytes; stateless envelope 91,680 bytes (89.5 KiB)
+        new commitment 0x8c1703d9f44b344b989c0d6f34065010be03048a4f4ed38a1ecbf72b0e4e439d; epoch 3, nonce 6, recoveryCount 1
+[18] OK    withdraw #5: 0.05 ETH with the recovered key (s2) leaf 1
+        leaf 1, minPayoutGas 200000, gas limit 2,000,000; tx gas used 260,324, calldata 2,948 bytes; signature envelope 2,784 bytes (2.7 KiB)
+        recipient +0.05 ETH; nonce now 7
+[19] OK    rebuild the current key from the phrase + on-chain state() alone
+        state(): epoch 3, recoveryCount 1 -> refs 0:2:4 + 1:1:0
+        rebuilt commitment 0x8c1703d9f44b344b989c0d6f34065010be03048a4f4ed38a1ecbf72b0e4e439d == on-chain commitment
+[20] OK    final balances add up
+        Cell 0.6 ETH, recipient 0.4 ETH (5 withdrawals)
+
+ERC-20 path: not exercised here (a token contract would need a compiler); covered by the forge tests.
+
+==================================================================
+SUMMARY: 20/20 steps OK
+DEMO PASS (local anvil, public test phrase; nothing real was moved)
+# exit code: 0
+
+# ==================================================================
+# RUN 2: inside a fresh network namespace with only loopback
+# UTC time: 2026-12-07T01:06:07Z
+# method: unshare -rn (new user + network namespace, no interfaces except lo), lo brought up
+#   with a SIOCSIFFLAGS ioctl from python3 (no 'ip' binary in this sandbox), then the same command:
+# command: unshare -rn sh -c '<bring lo up>; <namespace check>; PATH=/home/claude/quip/tools/foundry:$PATH sh tools/demo.sh'
+# What this proves: the demo (anvil, node, sign.mjs/wasm, viem) completes with no route to any
+#   host other than 127.0.0.1, so it does not need the network at run time.
+# What it does not prove: anything about setup (npm ci, Foundry install), or about a real user's
+#   machine; it only covers this sandbox. Files already on disk (node_modules, fixtures) were used.
+# ------------------------------------------------------------------
+namespace check: interfaces in /proc/net/dev: lo 
+namespace check: outbound connect to 192.0.2.1:443 failed: ENETUNREACH
+------------------------------------------------------------------
+starting anvil on http://127.0.0.1:46161 (chain id 31337, no fork)
+TachiQuantumVault offline demo (local anvil, no fork, no compiler)
+EXPERIMENTAL, UNAUDITED. Public test phrase on a throwaway local chain; nothing real is moved.
+RPC http://127.0.0.1:46161
+
+node: anvil/v1.10.1, chain id 31337
+
+[01] OK    place pinned verifier and sibling runtime code (anvil_setCode), codehashes checked
+        verifier 0xF2f9E6D692da41b089c3c261c41509669eEc5567  4581 bytes  keccak 0xe9319929e0ec163221e849962606feead3e41865677b63a96662b2ecdad78426
+        sibling  0xe52707C5D76E2F7c3314cF3dcc340eB9BbAE3864  4148 bytes  keccak 0xe8d1cd0765874bac8238d6c8790c9916d0b2a332e5abe7fd50d8ecec48a71954
+[02] OK    deploy factory from the Base mainnet creation bytes (no compiler)
+        factory        0x5FbDB2315678afecb367f032d93F642f64180aa3
+        implementation 0xa16E02E87b7454126E5E10d957A927A7F5B5d2be
+        creation input 9997 bytes, keccak 0x7732c5f63fb6a08751177ab9a9d55f4aec4292044258ee85dcc583d0cd0bf69b
+        same creation bytes as Base mainnet deploy tx (chain 8453, 0x5710765C207f1268298A5A71D1CC7E4b07ec8cD4); gas used 2,123,564
+[03] OK    local runtime code equals the Base deployment once immutables are mapped
+        factory runtime -> 0x3a97a108e83517bc305303d106f91cf936b6a4dc2fdeae474faf3c58d876574c (Base, DEPLOYMENTS.md)
+        impl    runtime -> 0xeddf7216d4f4794b3105a2c6db572bada684fb5d7ae1ea1c61cddfd945febc9a (Base, DEPLOYMENTS.md)
+        all 15 function selectors of the hand-written ABI found in the code
+[04] OK    derive keys from the public test phrase (derivation v2, chain 31337, local factory, budget 4)
+        refs (role:index:budget) 0:0:4, 0:1:4, 0:2:4, 1:0:0, 1:1:0; seeds stay in memory, not printed
+        first bundle (0:0:4 + 1:0:0) commitment 0x8bf53809fd337632442f472d327703a3fa5adc41531742fb96de18a6c6d7830c
+[05] OK    predict the Cell address (factory.predictCell == sign.mjs predict)
+        Cell 0xB04AAAF040fE0a2e3deEc3F8900cE994852f5ED4
+[06] OK    counterfactual deposit: send 1 ETH to the Cell address before it exists
+        code at Cell: none; balance 1 ETH
+[07] OK    createCell (anyone may call; all parameters fixed by the commitment)
+        tx gas used 229,197, calldata 228 bytes; state(): epoch 1, nonce 0, maxSignatures 4, recoveryCount 0; balance 1 ETH kept
+        recipient 0x2c1e1871fe19fF92ED36B55b463AE23C5fb220a1 (fresh: no code, zero balance); deadline now+1h
+[08] OK    withdraw #1: 0.1 ETH, key (s0) leaf 1
+        leaf 1, minPayoutGas 200000, gas limit 2,000,000; tx gas used 305,284, calldata 2,948 bytes; signature envelope 2,784 bytes (2.7 KiB)
+        recipient +0.1 ETH; nonce now 1
+[09] OK    replay of withdraw #1 (same signature, same arguments) is rejected
+        reverted with LeafUsed()
+[10] OK    a different message signed at already-used leaf 1 is rejected
+        valid signature over a new digest at leaf 1 -> reverted with LeafUsed() (never reuse a leaf with a real phrase)
+[11] OK    the gas-paying account has no power: unsigned, garbage-signed and redirected calls fail
+        calls from gas payer 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266:
+        no signature (empty authPath)          -> BadLeaf()
+        garbage signature at leaf 2            -> InvalidSignature()
+        real leaf-2 signature, to = gas payer  -> InvalidSignature()
+        real leaf-2 signature, amount x10      -> InvalidSignature()
+        nonce and leaf 2 unchanged
+[12] OK    withdraw #2: 0.1 ETH, key (s0) leaf 2 (the signature from the previous step, as signed)
+        leaf 2, minPayoutGas 200000, gas limit 2,000,000; tx gas used 244,161, calldata 2,980 bytes; signature envelope 2,816 bytes (2.8 KiB)
+        recipient +0.1 ETH; nonce now 2
+[13] OK    withdraw #3: 0.1 ETH, key (s0) leaf 3
+        leaf 3, minPayoutGas 200000, gas limit 2,000,000; tx gas used 245,182, calldata 3,012 bytes; signature envelope 2,848 bytes (2.8 KiB)
+        recipient +0.1 ETH; nonce now 3
+[14] OK    rotateKey to stateful index 1 (signed by s0 at leaf 4; stateless half carried)
+        tx gas used 266,548, calldata 3,076 bytes; signature envelope 2,880 bytes (2.8 KiB)
+        new commitment 0x45916b1faa77665c98855c71e4334f9cd9a13add881615d785322707c6a2dc80; epoch 2, nonce 4 (all 4 leaves of s0 used)
+[15] OK    withdraw #4: 0.05 ETH with the new key (s1) leaf 1
+        leaf 1, minPayoutGas 200000, gas limit 2,000,000; tx gas used 260,360, calldata 2,948 bytes; signature envelope 2,784 bytes (2.7 KiB)
+        recipient +0.05 ETH; nonce now 5
+[16] OK    the old key (s0) is rejected after rotation
+        old-key signature at free leaf 2 -> InvalidSignature()
+[17] OK    recover to a fresh bundle (stateful index 2, stateless index 1) with the stateless signature
+        tx gas used 2,538,355, calldata 92,004 bytes; stateless envelope 91,680 bytes (89.5 KiB)
+        new commitment 0x8c1703d9f44b344b989c0d6f34065010be03048a4f4ed38a1ecbf72b0e4e439d; epoch 3, nonce 6, recoveryCount 1
+[18] OK    withdraw #5: 0.05 ETH with the recovered key (s2) leaf 1
+        leaf 1, minPayoutGas 200000, gas limit 2,000,000; tx gas used 260,324, calldata 2,948 bytes; signature envelope 2,784 bytes (2.7 KiB)
+        recipient +0.05 ETH; nonce now 7
+[19] OK    rebuild the current key from the phrase + on-chain state() alone
+        state(): epoch 3, recoveryCount 1 -> refs 0:2:4 + 1:1:0
+        rebuilt commitment 0x8c1703d9f44b344b989c0d6f34065010be03048a4f4ed38a1ecbf72b0e4e439d == on-chain commitment
+[20] OK    final balances add up
+        Cell 0.6 ETH, recipient 0.4 ETH (5 withdrawals)
+
+ERC-20 path: not exercised here (a token contract would need a compiler); covered by the forge tests.
+
+==================================================================
+SUMMARY: 20/20 steps OK
+DEMO PASS (local anvil, public test phrase; nothing real was moved)
+# exit code: 0
