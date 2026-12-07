@@ -1,6 +1,6 @@
 # REPORT: TachiQuantumVault, round 3 (branch round3)
 
-Experimental, unaudited. Nothing deployed to any mainnet or testnet, no broadcast, no real funds moved.
+Experimental, unaudited. This report was written before deployment: at that time nothing had been deployed or broadcast and no real funds had moved. The contracts were deployed on Base mainnet afterwards (2026-12-07, tag `v0.2.0-rc1`); see [DEPLOYMENTS.md](DEPLOYMENTS.md).
 
 Rule for this file (owner item D3): every number below points to a committed raw file. Numbers from
 earlier rounds that had no raw file behind them were deleted. Round 2 text is in git history
@@ -23,7 +23,7 @@ Every log header carries the branch head and the submodule pins.
 | Derivation v2 vectors and argv refusal (C2, C3) | 40/40 | evidence/c2_derive_test.txt |
 | e2e-fork.mjs on anvil (C1 positive) / live node refused (negative) | E2E PASS / exit 2 | evidence/c1_anvil_positive.txt, evidence/c1_refuse_live.txt |
 
-Sibling.t.sol has not yet run in one suite run together with the other 11 suites.
+At the time of this table, Sibling.t.sol had not yet run in one suite run together with the other 11 suites. The round 4 final run listed under the status section below covers all 12 suites, 51 tests.
 
 ## Coverage (D2)
 

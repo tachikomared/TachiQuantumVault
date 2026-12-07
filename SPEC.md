@@ -1,6 +1,6 @@
 # TachiQuantumVault: specification v0.2
 
-Status: v0.1 written 2026-12-04; v0.2 2026-12-06 (round 3), implemented on branch round3, unaudited.
+Status: v0.1 written 2026-12-04; v0.2 2026-12-06 (round 3), first implemented on branch round3; the deployed code is tag `v0.2.0-rc1` (Base mainnet, 2026-12-07, see DEPLOYMENTS.md). Unaudited.
 
 **Changes in v0.2** (owner decisions; everything else is unchanged from v0.1):
 
@@ -41,14 +41,14 @@ No owner, no admin, no pause, no fees, no upgrade path, no `delegatecall`, no `s
 | `PROFILE_TAG()` | `keccak256("shrincs-256s-keccak")` |
 | Source | `github.com/QuipNetwork/hashsigs-solidity` at `0b8a74bc63e727bc2fdbb492c94879a6b3b5f8b8` (AGPL-3.0-or-later) |
 
-Interface (see `reference/IShrincsVerifierV4.sol`):
+Interface (in this repository: `src/interfaces/IShrincsVerifierV4.sol`):
 
 ```solidity
 function verify(bytes calldata key, bytes32 hash, bytes calldata signature) external view returns (bytes4);
 function verifyStateless(bytes calldata key, bytes32 hash, bytes calldata signature) external view returns (bytes4);
 ```
 
-Facts the design relies on (all from `reference/RECON_BRIEF.md`; **re-verify each one against the source and on a Base fork before relying on it**):
+Facts the design relies on (all from the reconnaissance brief handed over with this specification, which is not part of this repository; **re-verify each one against the source and on a Base fork before relying on it**):
 
 1. `key` is exactly the 32-byte public-key commitment.
 2. The verifier signs over `keccak256(abi.encodePacked(OP_TAG, uint32(1), commitment, hash))`. It adds **no** chain id, contract address or nonce. We must put those into `hash`.
@@ -57,7 +57,7 @@ Facts the design relies on (all from `reference/RECON_BRIEF.md`; **re-verify eac
 5. Stateless envelope = `abi.encode(PublicKey, SPHINCSPlusC.Signature)`, about 91.7 KB, about 1.66M gas plus calldata.
 6. Invalid signature returns `0xffffffff`; a malformed envelope or out-of-gas **reverts**.
 7. Stateful envelope size is `2752 + 32 * leaf` bytes, and verification cost grows with the leaf index.
-8. It is not yet confirmed from our side that the verifier and the sibling have code on Base mainnet. Quip's own docs disagree with each other. This is the first thing to check (section 9, test F1).
+8. It is not yet confirmed from our side that the verifier and the sibling have code on Base mainnet. Quip's own docs disagree with each other. This is the first thing to check (section 9, test F1). Update after implementation: the fork tests and the deployment checks in DEPLOYMENTS.md confirmed code at both addresses, with the pinned codehashes.
 
 Key commitment (verify against `SHRINCS.sol` and the fixture):
 

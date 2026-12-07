@@ -1,27 +1,96 @@
+<p align="center">
+  <img src="docs/banner.jpg" alt="TachiQuantumVault: post-quantum vault on Base, experimental and unaudited" width="100%">
+</p>
+
 # TachiQuantumVault
 
 **Post-Quantum-Authorized Asset Custody on an Unmodified EVM Chain**
+
+A per-user vault on Base mainnet for ETH and ERC-20 tokens that only a hash-based (post-quantum) signature, checked on-chain, can move assets out of.
 
 smolemaru and Tachi, an on-chain developer agent powered by Bankr LLM.
 
 Status: Research release v0.2, experimental and unaudited.
 
+[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE)
+[![Network: Base mainnet (8453)](https://img.shields.io/badge/network-Base%20mainnet%20%288453%29-0052ff)](DEPLOYMENTS.md)
+[![Status: experimental, unaudited](https://img.shields.io/badge/status-experimental%2C%20unaudited-e5391f)](#known-limits)
+[![Solidity 0.8.35](https://img.shields.io/badge/Solidity-0.8.35-363636)](#build-and-test)
+
 > **EXPERIMENTAL, UNAUDITED.** The specification and code went through four rounds of specification-based review by the owner; there has been no external audit. Do not put assets you cannot afford to lose into it. The factory is deployed on Base mainnet (8453); see [DEPLOYMENTS.md](DEPLOYMENTS.md). The deployment does not change the audit status.
 
-## Abstract
+## Why
 
-Assets on EVM chains are controlled by secp256k1 keys, which a sufficiently large quantum computer could recover from public data, and protocol-level migration is still years away. We present TachiQuantumVault, one of the first post-quantum-authorized vaults for ETH and ERC-20 assets on Base. Every state change of a per-user vault (withdrawal, key rotation, recovery) is authorized only by a SHRINCS hash-based signature, verified on-chain by Quip Network's deployed, independently audited verifier. No ECDSA key holds authority and the transaction sender is irrelevant. Because that verifier is stateless, the vault supplies the missing safety logic: domain-separated digests bound to chain, contract, key commitment, epoch and nonce; a one-time-leaf bitmap; a seed registry that rejects any previously installed seed in either role, including the same seed under a different signature budget; a signed minimum payout gas; and failed payouts that do not revert the call, so a signature that lands always consumes its one-time leaf. Keys derive from a BIP-39 phrase through a single HKDF bound to chain, factory, role, index and budget, so the phrase plus on-chain state rebuilds the current key. The system has no owner, upgrade path, pause or fee. We report 51 tests in 12 suites, including a 12,800-call invariant campaign and fork tests against the live verifier. Withdrawals cost 215k to 327k execution gas with 2.8 to 11 KB signatures; recovery costs about 1.78M gas with a 92 KB signature. The vault protects against a compromised account key, not against a compromised chain, sequencer or bridge. Code, specification and evidence are released under AGPL-3.0 for public review.
+- Assets on EVM chains are controlled by secp256k1 keys.
+- A sufficiently large quantum computer could recover those keys from public data.
+- Protocol-level migration is still years away.
 
-## Deployment status
+TachiQuantumVault is one of the first post-quantum-authorized vaults for ETH and ERC-20 assets on Base. Full text: [Abstract](#abstract).
 
-Base mainnet (chain 8453), from tag `v0.2.0-rc1` (`8d48298`), deployed 2026-12-07:
+## Wallet vs vault
 
-- TachiQuantumVaultFactory: `0x5710765C207f1268298A5A71D1CC7E4b07ec8cD4`
-- TachiQuantumCell implementation: `0x55d39a40571A260517049BFcBC6D9d3c45389009`
+| | Ordinary wallet | TachiQuantumVault Cell |
+|---|---|---|
+| What authorises moving assets | An ECDSA (secp256k1) signature from the account key | A SHRINCS hash-based signature of the Cell's current key, verified on-chain by Quip Network's verifier. No ECDSA key is ever consulted. |
+| What a stolen wallet key can do | Control the account | Nothing over the Cell. A stolen or broken wallet key gives no power over a Cell; the account that submits a transaction only pays gas. |
+| What the seed phrase is used for | Derives the account key | Derives the Cell's SHRINCS keys (BIP-39 phrase, one HKDF bound to chain, factory, role, index and budget). The phrase plus on-chain state rebuilds the current key. |
+| Who holds the phrase | Controls the account | Controls the Cell. Losing it means losing the assets; there is no backdoor. |
 
-Both have verified source on Basescan. Addresses, transaction hashes, codehashes and compiler settings are in [DEPLOYMENTS.md](DEPLOYMENTS.md); raw logs are in `evidence/deploy/`.
+Sources: [SPEC.md](SPEC.md), [THREAT_MODEL.md](THREAT_MODEL.md).
 
-## Overview
+## Try it
+
+<img src="app/evidence/screens/11-tabA-relayed-withdrawn-leaf3.png" alt="The single-file page after a withdrawal on a local chain: withdraw form, receipt and leaf record" width="280" align="right">
+
+**1. The single-file browser page.** Download `app/dist/tachi-vault.html`, check its hash, open it. It creates, funds and withdraws from a vault on Base mainnet (ETH and ERC-20) and sends nothing until you press "Go online". Run once on Base mainnet (create and ETH withdraw); ERC-20 through the page has not been tried on mainnet yet.
+sha256 `291f2a32be007a8a7e30acd533bbdd6d53017f97ae30dc9b9664101f4d94e301` (also in [`app/dist/SHA256SUMS`](app/dist/SHA256SUMS)). Instructions: [app/README.md](app/README.md); summary: [Use it from your own browser](#use-it-from-your-own-browser).
+
+**2. The offline local demo.** Walk through the whole life cycle of a Cell (create, withdraw, rejected replays, rotate, recover) against a throwaway local chain, using the exact bytecode deployed on Base:
+`sh tools/demo.sh` (setup and details: [Try it locally, offline](#try-it-locally-offline)).
+
+**3. Read the contracts.** [`src/TachiQuantumCell.sol`](src/TachiQuantumCell.sol) and [`src/TachiQuantumVaultFactory.sol`](src/TachiQuantumVaultFactory.sol), with verified source on Basescan: [factory](https://basescan.org/address/0x5710765C207f1268298A5A71D1CC7E4b07ec8cD4#code), [Cell implementation](https://basescan.org/address/0x55d39a40571A260517049BFcBC6D9d3c45389009#code).
+
+<br clear="right">
+
+## How it works
+
+A withdrawal, as specified in [SPEC.md](SPEC.md) section 4.1:
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant Page as Browser page
+    participant Sub as Any account (pays gas)
+    participant Cell as Cell
+    participant V as Quip SHRINCS verifier
+    participant To as Recipient
+
+    User->>Page: BIP-39 phrase (stays on the device)
+    Page->>Page: Derive the SHRINCS key (HKDF, derivation v2)
+    Page->>Page: Reserve the next one-time leaf in the local record
+    Page->>Page: Sign the withdraw digest (bound to chain, Cell, commitment, epoch, nonce and the payout fields)
+    Page->>Sub: Signed withdraw transaction
+    Sub->>Cell: withdraw(token, to, amount, minPayoutGas, deadline, pk, sig)
+    Cell->>Cell: Check recipient, payout gas bounds and deadline
+    Cell->>Cell: leaf = sig.authPath.length, reject if 0, above budget or already used
+    Cell->>V: verify(commitment, digest, abi.encode(pk, sig))
+    V-->>Cell: 0x024ad318 (valid)
+    Cell->>Cell: Check enough gas is left to forward minPayoutGas
+    Cell->>Cell: Mark the leaf used, nonce + 1
+    Cell->>To: Pay out ETH or ERC-20
+    Cell-->>Sub: Withdrawn, or WithdrawFailed with the leaf still consumed
+```
+
+Design points:
+
+- Every state change of a Cell (withdrawal, key rotation, recovery) is authorized only by a SHRINCS hash-based signature. No ECDSA key holds authority and the transaction sender is irrelevant.
+- Digests are domain-separated and bound to chain, contract, key commitment, epoch and nonce, because Quip's verifier is stateless and adds none of these.
+- A one-time-leaf bitmap rejects a used leaf, and a seed registry rejects any previously installed seed in either role, including the same seed under a different signature budget.
+- The minimum payout gas is signed, and a failed payout does not revert the call, so a signature that lands always consumes its one-time leaf.
+- Recovery uses a stateless signature of the current bundle and installs a fresh key.
+- No owner, admin, pause, fee, upgrade path, `delegatecall`, `selfdestruct` or generic `execute`.
+
+### Overview
 
 A per-user vault ("Cell") on Base for ETH and ERC-20 tokens. Moving assets out of a Cell, rotating its key, or recovering it requires a SHRINCS hash-based (post-quantum) signature, checked by Quip Network's immutable SHRINCS256sKeccak V4 verifier at `0xF2f9E6D692da41b089c3c261c41509669eEc5567`.
 
@@ -32,6 +101,65 @@ A per-user vault ("Cell") on Base for ETH and ERC-20 tokens. Moving assets out o
 No owner, admin, pause, fee, upgrade path, `delegatecall`, `selfdestruct` or generic `execute`. No ECDSA key controls a Cell; anyone may submit a signed action and pay the gas.
 
 Specification: `SPEC.md` (v0.2). Threat model: `THREAT_MODEL.md`. Build results, gas, deviations and unverified items: `REPORT.md`. Open questions: `QUESTIONS.md`.
+
+## Deployed on Base
+
+Base mainnet (chain 8453), from tag `v0.2.0-rc1` (`8d48298`), deployed 2026-12-07:
+
+| Contract | Address | Source |
+|---|---|---|
+| TachiQuantumVaultFactory | `0x5710765C207f1268298A5A71D1CC7E4b07ec8cD4` | [Basescan](https://basescan.org/address/0x5710765C207f1268298A5A71D1CC7E4b07ec8cD4#code) (verified) |
+| TachiQuantumCell implementation | `0x55d39a40571A260517049BFcBC6D9d3c45389009` | [Basescan](https://basescan.org/address/0x55d39a40571A260517049BFcBC6D9d3c45389009#code) (verified) |
+| Quip SHRINCS256sKeccak V4 verifier (external, pinned) | `0xF2f9E6D692da41b089c3c261c41509669eEc5567` | [Basescan](https://basescan.org/address/0xF2f9E6D692da41b089c3c261c41509669eEc5567) |
+
+Both have verified source on Basescan. Addresses, transaction hashes, codehashes and compiler settings are in [DEPLOYMENTS.md](DEPLOYMENTS.md); raw logs are in `evidence/deploy/`.
+
+The page has been run once on Base mainnet (create and ETH withdraw): see [First run through the browser page](DEPLOYMENTS.md#first-run-through-the-browser-page-appdisttachi-vaulthtml-2026-12-07) in DEPLOYMENTS.md.
+
+## Evidence
+
+| What | Result | Details |
+|---|---|---|
+| Forge tests | 51 tests in 12 suites, 51 passed | [REPORT.md](REPORT.md), `evidence/final/` |
+| Invariant campaign | 1 invariant, 256 runs, 12,800 calls, pass | [THREAT_MODEL.md](THREAT_MODEL.md#what-the-invariant-suite-exercises-testinvariantstsol), `evidence/d1/`, `evidence/b5/` |
+| Fork tests | Against the live verifier on Base | `test/Fork.t.sol`, `evidence/d1/` |
+| Browser page | 18 Node tests and 38 browser checks against anvil with the exact mainnet bytecode | [app/README.md](app/README.md), `app/evidence/` |
+| Withdraw gas | 215k to 327k execution gas, 2.8 to 11 KB signatures (leaf 1 to leaf 256) | [REPORT.md](REPORT.md#gas-d4-from-evidenced1d1_4-recover-gastxt) |
+| Recovery gas | About 1.78M gas, 92 KB signature | [REPORT.md](REPORT.md#gas-d4-from-evidenced1d1_4-recover-gastxt) |
+
+## What it does not protect against
+
+From [THREAT_MODEL.md](THREAT_MODEL.md):
+
+- Base itself: sequencer, bridge, L1 consensus and their classical signatures.
+- The tokens: their admin keys, upgradeability, blacklists and pauses.
+- Liveness: a sequencer or relayer can refuse to include transactions.
+- The client device: whoever holds the seed phrase controls the Cell.
+- NFTs and any asset not reachable by a plain ETH send or ERC-20 `transfer`.
+
+More detail: [Known limits](#known-limits).
+
+## Repository map
+
+| Path | Contents |
+|---|---|
+| `src/` | The Cell, the factory and the verifier interface |
+| `test/` | Forge test suites, fixtures and mocks |
+| `script/` | `Deploy.s.sol`, the deployment script |
+| `tools/` | Signer, key derivation, offline demo and smoke-test scripts (Node.js) |
+| `app/` | The single-file browser page: source, build, tests, evidence and `dist/` |
+| `evidence/` | Raw logs behind every number in REPORT.md and DEPLOYMENTS.md |
+| `lib/` | Git submodules: forge-std, hashsigs-solidity, openzeppelin-contracts |
+| `docs/` | Images for this README |
+| [SPEC.md](SPEC.md) | Specification v0.2 |
+| [THREAT_MODEL.md](THREAT_MODEL.md) | What is and is not protected, trust assumptions, the one-time-leaf risk |
+| [REPORT.md](REPORT.md) | Build results, gas, deviations and unverified items |
+| [DEPLOYMENTS.md](DEPLOYMENTS.md) | Base mainnet addresses, transactions, codehashes and the mainnet runs |
+| [QUESTIONS.md](QUESTIONS.md) | Open and resolved questions for the owner |
+
+## Abstract
+
+Assets on EVM chains are controlled by secp256k1 keys, which a sufficiently large quantum computer could recover from public data, and protocol-level migration is still years away. We present TachiQuantumVault, one of the first post-quantum-authorized vaults for ETH and ERC-20 assets on Base. Every state change of a per-user vault (withdrawal, key rotation, recovery) is authorized only by a SHRINCS hash-based signature, verified on-chain by Quip Network's deployed, independently audited verifier. No ECDSA key holds authority and the transaction sender is irrelevant. Because that verifier is stateless, the vault supplies the missing safety logic: domain-separated digests bound to chain, contract, key commitment, epoch and nonce; a one-time-leaf bitmap; a seed registry that rejects any previously installed seed in either role, including the same seed under a different signature budget; a signed minimum payout gas; and failed payouts that do not revert the call, so a signature that lands always consumes its one-time leaf. Keys derive from a BIP-39 phrase through a single HKDF bound to chain, factory, role, index and budget, so the phrase plus on-chain state rebuilds the current key. The system has no owner, upgrade path, pause or fee. We report 51 tests in 12 suites, including a 12,800-call invariant campaign and fork tests against the live verifier. Withdrawals cost 215k to 327k execution gas with 2.8 to 11 KB signatures; recovery costs about 1.78M gas with a 92 KB signature. The vault protects against a compromised account key, not against a compromised chain, sequencer or bridge. Code, specification and evidence are released under AGPL-3.0 for public review.
 
 ## Build and test
 
@@ -104,6 +232,23 @@ After setup, neither the demo nor the local forge suites need the network. The F
 - One key must never be used on two chains or two factories. The contract cannot enforce this; the client must derive keys per chain and per factory.
 - Signing two different messages at the same leaf weakens the key. The client must reserve a leaf durably before signing.
 - Payout gas is signed. Every withdrawal signs `minPayoutGas` (between `PAYOUT_GAS_FLOOR` = 200,000 and `MAX_PAYOUT_GAS` = 5,000,000). After the signature verifies, the Cell requires enough gas left to forward at least `minPayoutGas` to the payout call under the 63/64 rule, plus a fixed 100,000 overhead; otherwise the whole call reverts with `InsufficientGas` and nothing is consumed. A submitter can therefore not starve the payout below the signed value. If the signer sets `minPayoutGas` lower than the recipient or token really needs, the payout can still fail with the leaf consumed (test `test_Q1_underSpecifiedMinPayoutGasCanStillBeGriefed`). Smart-wallet recipients and gas-hungry tokens need a correspondingly higher signed value.
+
+## Security and contributing
+
+Report vulnerabilities as described in [SECURITY.md](SECURITY.md). Reviews and contributions: [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Credits
+
+- Signature verification on-chain: Quip Network's SHRINCS256sKeccak V4 verifier ([hashsigs-solidity](https://github.com/QuipNetwork/hashsigs-solidity), AGPL-3.0-or-later). The Oak Security audit (report dated 2026-09-24) covers Quip's verifier only, not the contracts in this repository.
+- Signing in the browser page: Quip Network's SHRINCS signer (`@quip.network/hashsigs-wasm`, AGPL-3.0-or-later). Test signers are from hashsigs-solidity.
+
+## Support the research
+
+TachiQuantumVault is unfunded research by the TACHI agent. The $TACHI token on Base (`0x39B4B879b8521d6A8C3a87cda64b969327b7fbA3`) is the developer fund behind it.
+
+## Citation
+
+If you refer to this work, please cite it using the metadata in [CITATION.cff](CITATION.cff) (GitHub shows it under "Cite this repository").
 
 ## Licence and credit
 

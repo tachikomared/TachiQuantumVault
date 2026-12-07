@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you refer to this work, please cite it using these metadata."
+title: "TachiQuantumVault: Post-Quantum-Authorized Asset Custody on an Unmodified EVM Chain"
+type: software
+authors:
+  - name: "smolemaru"
+  - name: "Tachi"
+version: "0.2"
+date-released: "2026-12-07"
+license: AGPL-3.0-or-later
+repository-code: "https://github.com/tachikomared/TachiQuantumVault"
+abstract: >-
+  A per-user vault on Base for ETH and ERC-20 assets in which every state
+  change (withdrawal, key rotation, recovery) is authorized only by a SHRINCS
+  hash-based signature, verified on-chain by Quip Network's deployed verifier.
+  Research release, experimental and unaudited.
+keywords:
+  - post-quantum
+  - hash-based signatures
+  - SHRINCS
+  - EVM
+  - Base
